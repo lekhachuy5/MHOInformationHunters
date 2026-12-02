@@ -1,0 +1,156 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Guild × HUD – design tokens (SPECS 9.1) */
+:root {
+  --bg: #0d0b0a;
+  --surface: #17130f;
+  --surface-2: #201a14;
+  --bar: #14110e;
+  --line: #3a2f22;
+  --line-soft: #2c241a;
+  --brass: #c9a25a;
+  --brass-light: #e8c77a;
+  --ink: #f3e7cf;
+  --ink-strong: #fff3dc;
+  --ink-soft: #dccfb8;
+  --mute: #a8987f;
+  /* Màu hệ – ghi đè theo nhân vật/team (bảng elements) */
+  --el: #8a7a62;
+  --el-light: #e8c77a;
+  color-scheme: dark;
+}
+
+@layer base {
+  html {
+    background: var(--bg);
+    color: var(--ink);
+    -webkit-tap-highlight-color: transparent;
+  }
+  body {
+    @apply font-body antialiased;
+    min-height: 100dvh;
+    background:
+      radial-gradient(1200px 600px at 70% -10%, color-mix(in srgb, var(--el) 14%, transparent), transparent 70%),
+      repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.012) 0 2px, transparent 2px 6px),
+      var(--bg);
+    overflow-x: hidden;
+  }
+  h1, h2, h3 {
+    @apply font-display;
+    letter-spacing: 0.035em;
+  }
+  a {
+    color: var(--brass-light);
+  }
+  :focus-visible {
+    outline: 2px solid var(--brass-light);
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, var(--brass) 45%, transparent);
+  }
+}
+
+@layer components {
+  /* Cắt góc (SPECS 9.3) – N mặc định 10px, đổi qua --cut */
+  .cut {
+    --cut: 10px;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+  .cut-sm { --cut: 6px; }
+  .cut-lg { --cut: 14px; }
+
+  /* Thẻ có viền đồng: lớp ngoài là viền, lớp trong là nền */
+  .plate {
+    @apply cut relative;
+    background: linear-gradient(160deg, var(--line), var(--line-soft));
+    padding: 1px;
+  }
+  .plate > .plate-inner {
+    @apply cut;
+    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 85%, black));
+    height: 100%;
+  }
+
+  .hex {
+    clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
+  }
+
+  .section-title {
+    @apply font-display text-2xl font-bold uppercase;
+    color: var(--brass-light);
+    letter-spacing: 0.04em;
+  }
+
+  .label {
+    @apply text-[11px] font-semibold uppercase tracking-[0.14em];
+    color: var(--mute);
+  }
+
+  .chip {
+    @apply cut cut-sm inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold;
+    background: var(--surface-2);
+    color: var(--ink-soft);
+  }
+
+  .btn {
+    @apply cut cut-sm inline-flex min-h-[44px] items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors;
+    background: var(--surface-2);
+    color: var(--ink);
+    border: 1px solid var(--line);
+  }
+  .btn:hover {
+    border-color: var(--brass);
+    color: var(--ink-strong);
+  }
+  .btn-primary {
+    background: linear-gradient(180deg, var(--brass-light), var(--brass));
+    color: #1a1208;
+    border-color: var(--brass-light);
+  }
+
+  .skeleton {
+    @apply cut cut-sm;
+    background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--brass) 18%, var(--surface-2)) 50%, var(--surface-2) 100%);
+    background-size: 200% 100%;
+    animation: shimmer 1.4s linear infinite;
+  }
+
+  .glow-el {
+    box-shadow: 0 0 0 1px color-mix(in srgb, var(--el) 60%, transparent), 0 8px 28px -10px var(--el);
+  }
+}
+
+@keyframes shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+
+@keyframes socket-pulse {
+  0%, 100% { filter: drop-shadow(0 0 4px color-mix(in srgb, var(--el-light) 50%, transparent)); }
+  50% { filter: drop-shadow(0 0 12px var(--el-light)); }
+}
+
+@keyframes slow-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes bob {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-8px); }
+}
+
+.animate-socket { animation: socket-pulse 2.6s ease-in-out infinite; }
+.animate-slow-spin { animation: slow-spin 36s linear infinite; }
+.animate-bob { animation: bob 5s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

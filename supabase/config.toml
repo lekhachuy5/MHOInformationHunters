@@ -1,0 +1,50 @@
+# Supabase CLI config – môi trường local (`npx supabase start`).
+# Production cấu hình trên dashboard (DOCUMENTATION mục 4.4).
+project_id = "MHOInformationHunters"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+shadow_port = 54320
+# Đặt bằng major version của dự án Supabase thật (Settings → Infrastructure).
+major_version = 17
+
+[db.seed]
+enabled = true
+# Sinh bởi `npm run db:seed:sql` từ seed-data.json; `supabase db reset` tự chạy.
+sql_paths = ["./seed.sql"]
+
+[studio]
+enabled = true
+port = 54323
+
+[inbucket]
+enabled = true
+port = 54324
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173/MHOInformationHunters/"
+additional_redirect_urls = [
+  "http://localhost:5173/MHOInformationHunters/",
+  "http://127.0.0.1:5173/MHOInformationHunters/",
+]
+jwt_expiry = 3600
+# Chỉ mời – không có đăng ký công khai (SPECS 5.7).
+enable_signup = false
+
+[auth.email]
+enable_signup = false
+enable_confirmations = false
+double_confirm_changes = true
+
+[auth.external.github]
+enabled = false
+client_id = "env(SUPABASE_AUTH_GITHUB_CLIENT_ID)"
+secret = "env(SUPABASE_AUTH_GITHUB_SECRET)"

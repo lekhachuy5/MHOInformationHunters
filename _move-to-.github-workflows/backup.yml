@@ -1,0 +1,57 @@
+# Backup hằng ngày 02:00 giờ VN → repo private MHOInformationHunters-backup (SPECS 12.2)
+# Kiêm giữ dự án Supabase Free không bị tạm dừng vì ít truy cập.
+name: backup
+
+on:
+  schedule:
+    - cron: '0 19 * * *'
+  workflow_dispatch:
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    env:
+      DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      BACKUP_REPO: ${{ github.repository_owner }}/MHOInformationHunters-backup
+      KEEP: 30
+    steps:
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+
+      - name: Dump roles, schema, data, audit
+        run: |
+          set -euo pipefail
+          STAMP=$(date -u +%Y-%m-%dT%H%M)
+          mkdir -p "dump/$STAMP"
+          cd "dump/$STAMP"
+          supabase db dump --db-url "$DB_URL" --role-only -f roles.sql
+          supabase db dump --db-url "$DB_URL" -f schema.sql
+          supabase db dump --db-url "$DB_URL" --data-only --schema public -f data.sql
+          supabase db dump --db-url "$DB_URL" --data-only --schema audit -f audit.sql
+          cd ..
+          tar -czf "$STAMP.tar.gz" "$STAMP"
+          echo "STAMP=$STAMP" >> "$GITHUB_ENV"
+
+      - name: Commit vào repo backup (giữ 30 bản)
+        env:
+          TOKEN: ${{ secrets.BACKUP_REPO_TOKEN }}
+        run: |
+          set -euo pipefail
+          git clone --depth 1 "https://x-access-token:${TOKEN}@github.com/${BACKUP_REPO}.git" backup-repo
+          mkdir -p backup-repo/dumps
+          cp "dump/$STAMP.tar.gz" backup-repo/dumps/
+          cd backup-repo
+          ls -1 dumps/*.tar.gz | sort | head -n -"$KEEP" | xargs -r git rm -q
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add dumps
+          git commit -m "backup $STAMP"
+          git push
+
+      - name: Keep-alive (truy vấn REST nhẹ)
+        if: always()
+        run: |
+          curl -fsS "${{ vars.VITE_SUPABASE_URL }}/rest/v1/game_patches?select=version&limit=1" \
+            -H "apikey: ${{ vars.VITE_SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ vars.VITE_SUPABASE_ANON_KEY }}" > /dev/null

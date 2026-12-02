@@ -1,0 +1,143 @@
+{
+  "app": {
+    "name": "MHO Information Hunters",
+    "tagline": "Builds, skills, team comps, gear and visages for every Adventurer",
+    "footer": "Unofficial personal wiki. Monster Hunter Outlanders and its images belong to Capcom / TiMi Studio.",
+    "notConfigured": "Supabase is not configured",
+    "notConfiguredHint": "Create .env.local from .env.example and fill VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (printed by `npx supabase start`).",
+    "loadError": "Could not load data",
+    "retry": "Retry",
+    "notFound": "Page not found",
+    "backHome": "Back to home"
+  },
+  "nav": {
+    "home": "Home",
+    "admin": "Admin",
+    "search": "Search Adventurers…",
+    "searchHint": "Press / to search"
+  },
+  "patch": {
+    "label": "Patch",
+    "current": "current",
+    "viewing": "Viewing patch {{version}}",
+    "backToCurrent": "Back to current patch",
+    "draft": "Draft",
+    "changes": "Patch {{version}} changes",
+    "previous": "Compared with {{version}}",
+    "tierChanges": "Tier changes",
+    "buildChanges": "New / changed builds",
+    "teamChanges": "New / changed teams",
+    "nothing": "No changes",
+    "new": "New",
+    "updated": "Updated",
+    "lastUpdated": "Last updated {{date}} · patch {{patch}}"
+  },
+  "home": {
+    "heroTitle": "Current meta",
+    "heroSub": "Adventurer tier list – filter by element, class and rarity.",
+    "all": "All",
+    "count": "{{count}} Adventurers",
+    "empty": "No Adventurer matches these filters."
+  },
+  "filters": {
+    "element": "Element",
+    "class": "Class",
+    "rarity": "Rarity"
+  },
+  "tabs": {
+    "build": "Build",
+    "skill": "Skills",
+    "team": "Teams",
+    "equip": "Gear",
+    "visage": "Visage"
+  },
+  "character": {
+    "tier": "Tier",
+    "rarity": "Rarity",
+    "element": "Element",
+    "class": "Class",
+    "weapon": "Weapon",
+    "allWeapons": "All weapons",
+    "prev": "Prev",
+    "next": "Next",
+    "notFound": "This Adventurer does not exist in the selected patch."
+  },
+  "build": {
+    "whenToUse": "When to use",
+    "why": "Why",
+    "weapon": "Weapon",
+    "skills": "Armor skills",
+    "buddy": "Buddy",
+    "insight": "Insight",
+    "inferred": "Inferred",
+    "inferredHint": "No official source yet – inferred from the weapon template.",
+    "radiant": "vs Radiant",
+    "normal": "Normal monsters",
+    "set": "Set",
+    "source": "Source",
+    "alt": "Alternative",
+    "noBuild": "No build yet."
+  },
+  "skill": {
+    "kit": "Kit",
+    "equipped": "Skills of the selected build",
+    "kinds": {
+      "passive": "Core Passive",
+      "skill1": "Skill 1",
+      "skill2": "Skill 2",
+      "skill3": "Skill 3",
+      "ultimate": "Ultimate",
+      "squadmate": "Squadmate",
+      "coop": "Co-op",
+      "note": "Note"
+    }
+  },
+  "team": {
+    "main": "MAIN",
+    "free": "Free slot",
+    "swaps": "Swaps",
+    "f2p": "F2P",
+    "none": "No team includes this Adventurer yet."
+  },
+  "equip": {
+    "armor": "Armor",
+    "note": "Gear notes",
+    "empty": "Empty",
+    "rank": "Rank"
+  },
+  "visage": {
+    "core": "Core",
+    "set2": "2-piece set",
+    "set4": "4-piece set",
+    "empty": "No data"
+  },
+  "admin": {
+    "title": "Admin",
+    "signIn": "Sign in",
+    "signOut": "Sign out",
+    "email": "Email",
+    "sendLink": "Send magic link",
+    "linkSent": "Sign-in link sent to {{email}}.",
+    "github": "Sign in with GitHub",
+    "inviteOnly": "Invite-only: only invited accounts can sign in.",
+    "noAccess": "Access not granted",
+    "noAccessHint": "Your account is a viewer. Ask an admin for editor access.",
+    "dashboard": "Dashboard",
+    "characters": "Characters",
+    "builds": "Builds",
+    "teams": "Teams",
+    "library": "Library",
+    "lookups": "Lookups",
+    "patches": "Patches",
+    "history": "History",
+    "users": "Users",
+    "comingSoon": "This screen arrives in a later phase (DOCUMENTATION section 8).",
+    "currentPatch": "Current patch",
+    "draftPatch": "Draft patch",
+    "noDraft": "None",
+    "recentChanges": "Recent changes",
+    "warnings": "Data warnings",
+    "missingEn": "{{count}} characters missing English text",
+    "role": "Role"
+  }
+}

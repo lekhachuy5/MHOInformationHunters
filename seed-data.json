@@ -1,0 +1,553 @@
+{
+  "meta": {
+    "game": "Monster Hunter Outlanders",
+    "version": "1.0.9",
+    "asOf": "2026-12-02",
+    "note": "Nội dung tiếng Việt; trường en cần dịch. guess=true nghĩa là build suy luận, chưa có nguồn chính thức."
+  },
+  "elements": {
+    "fire": { "n": "Lửa", "c": "#b92e1c", "i": "#fff" },
+    "water": { "n": "Nước", "c": "#1d63b8", "i": "#fff" },
+    "thunder": { "n": "Sấm", "c": "#e0ae0c", "i": "#1a1600" },
+    "ice": { "n": "Băng", "c": "#2aa6bb", "i": "#04191d" },
+    "dragon": { "n": "Rồng", "c": "#5e2a95", "i": "#fff" },
+    "all": { "n": "Mọi hệ", "c": "#3a3f47", "i": "#fff" }
+  },
+  "tiers": ["SS", "S", "A", "B", "C"],
+  "armorSkills": [
+    { "name": "Fire Damage Up", "isCore": true, "description": { "vi": "Tăng sát thương hệ Lửa. Lv7 là mức tối đa; skill lõi của mọi build Lửa vs quái Radiant.", "en": "" } },
+    { "name": "Water Damage Up", "isCore": true, "description": { "vi": "Tăng sát thương hệ Nước. Max Lv7.", "en": "" } },
+    { "name": "Thunder Damage Up", "isCore": true, "description": { "vi": "Tăng sát thương hệ Sấm. Max Lv7.", "en": "" } },
+    { "name": "Ice Damage Up", "isCore": true, "description": { "vi": "Tăng sát thương hệ Băng. Max Lv7.", "en": "" } },
+    { "name": "Dragon Damage Up", "isCore": true, "description": { "vi": "Tăng sát thương hệ Rồng. Max Lv7.", "en": "" } },
+    { "name": "Counter Boost", "isCore": true, "description": { "vi": "Tăng damage khi phản đòn. Hợp nhân vật có kit phản đòn (Midori, Ouyang Varen). Max lên còn cộng thêm chỉ số hệ.", "en": "" } },
+    { "name": "Spirit Bind Blade", "isCore": true, "description": { "vi": "Skill dành cho Long Sword; max lên cộng thêm chỉ số hệ. Midori/Ryunosuke giữ nó luôn bật.", "en": "" } },
+    { "name": "Flash Draw", "isCore": true, "description": { "vi": "Tăng damage đòn rút kiếm (Iai Slash). Build giả định Iai Slash là đòn chính.", "en": "" } },
+    { "name": "Charge Enhancement", "isCore": true, "description": { "vi": "Tăng sức mạnh đòn tụ lực (Great Sword, Hammer).", "en": "" } },
+    { "name": "Wrecker", "isCore": true, "description": { "vi": "Skill chỉ có ở Great Sword: tăng damage khi làm quái loạng choạng hoặc phá bộ phận. Max lên cộng thêm chỉ số hệ.", "en": "" } },
+    { "name": "Immovable Stance", "isCore": false, "description": { "vi": "Tăng damage khi bị trúng đòn trong lúc tackle (Great Sword).", "en": "" } },
+    { "name": "Combo Enhancement", "isCore": true, "description": { "vi": "Tăng damage theo combo; Lv7 cho +50 chỉ số hệ. Rất hợp Dual Blades, và dễ giữ hơn Airborne cho Pepper.", "en": "" } },
+    { "name": "Demonic Strength", "isCore": true, "description": { "vi": "Skill Dual Blades, đi cặp với Combo Enhancement trong mọi build DB.", "en": "" } },
+    { "name": "Weakspot Exploit", "isCore": true, "description": { "vi": "Tăng Affinity khi đánh trúng điểm yếu.", "en": "" } },
+    { "name": "Weakspot Follow-Up", "isCore": false, "description": { "vi": "Skill phụ tăng damage đánh điểm yếu, thường đi kèm build Lance/GS.", "en": "" } },
+    { "name": "Offensive Defense", "isCore": true, "description": { "vi": "Kích hoạt khi Perfect Guard, mở đường cho đòn phản. Hợp Luxheart, Arkaya.", "en": "" } },
+    { "name": "Pierce", "isCore": true, "description": { "vi": "Skill Lance; max lên cộng chỉ số hệ và damage.", "en": "" } },
+    { "name": "Guard Technique", "isCore": false, "description": { "vi": "Hỗ trợ đỡ đòn cho vũ khí có khiên.", "en": "" } },
+    { "name": "Charged Power Shot", "isCore": true, "description": { "vi": "Tăng damage phát bắn tụ lực của Bow. Luôn giữ thanh charge.", "en": "" } },
+    { "name": "Bow Skill Boost", "isCore": true, "description": { "vi": "Skill Bow; max lên tăng chỉ số hệ.", "en": "" } },
+    { "name": "Ammo Enhancement", "isCore": true, "description": { "vi": "Tăng sát thương đạn hệ và đạn thường của Heavy Bowgun.", "en": "" } },
+    { "name": "Capacity Boost", "isCore": true, "description": { "vi": "Skill sát thương dễ kích hoạt, nền cho build HBG all-round.", "en": "" } },
+    { "name": "Unshaken Resolve", "isCore": true, "description": { "vi": "Skill sát thương cộng dồn; luôn kèm trong build Fated Adventurer.", "en": "" } },
+    { "name": "Critical Element", "isCore": true, "description": { "vi": "Tăng sát thương chí mạng hệ; ăn theo Affinity nên cần né vũ khí Affinity âm. Set Radiant Pink Rathian max skill này.", "en": "" } },
+    { "name": "Intimidation", "isCore": true, "description": { "vi": "Skill mạnh nhất cho Hammer: dùng khi nhắm đầu để tích stun.", "en": "" } },
+    { "name": "Bento Lover", "isCore": true, "description": { "vi": "Skill 1 của Ryunosuke kích hoạt nó, nên max lên Lv7.", "en": "" } },
+    { "name": "Instinct", "isCore": false, "description": { "vi": "Giúp đòn không bị dội (deflect).", "en": "" } },
+    { "name": "Breaker", "isCore": false, "description": { "vi": "Giúp phá bộ phận quái dễ hơn.", "en": "" } },
+    { "name": "Blessing", "isCore": false, "description": { "vi": "Skill sinh tồn/tiện ích.", "en": "" } },
+    { "name": "Grace Under Pressure", "isCore": false, "description": { "vi": "Skill tiện ích đi kèm nhiều build Fated Adventurer.", "en": "" } }
+  ],
+  "characters": [
+    {
+      "id": "fa", "n": "Fated Adventurer", "r": "SSR", "el": "all", "cls": "Mọi class", "w": "Mọi vũ khí", "wg": "hbg", "tier": "SS",
+      "sum": "Nhân vật chính, dùng được mọi vũ khí và mọi hệ. Cầm Heavy Bowgun là SS; đổi hệ vũ khí theo điểm yếu của quái. Mọi Insight mở miễn phí, nên nuôi sớm.",
+      "kit": [
+        ["Heavy Bowgun (SS)", "Dùng mọi loại đạn, đòn đặc biệt burst mạnh, có auto-guard dễ cho người mới."],
+        ["Bow (A)", "Slide Shot cơ động, bắn điểm yếu an toàn từ xa."],
+        ["Dual Blades (A)", "Demon Mode combo nhiều hit, khó bám sát quái."],
+        ["Hammer (A)", "Stun + làm quái kiệt sức; Insight Strike Frenzy tăng burst."],
+        ["Charge Blade (A)", "Sword Mode không sơ hở, Power Axe Mode gây damage diện rộng."],
+        ["Great Sword (B)", "Chuỗi vào True Charged Slash (có Super Armor); Perfect Guard tăng burst."],
+        ["Long Sword (B)", "Spirit Helm Breaker – Sever damage cao, phản đòn mạnh, hợp solo."],
+        ["Lance (B)", "Đỡ đòn và phản đòn tốt, Power Guard chặn đòn mạnh."]
+      ],
+      "builds": [
+        {
+          "n": "HBG All-round", "when": "Quái thường; đổi hệ súng theo team", "w": "Power Shooter VI (Lửa)",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Rath Heart Braces VI", "Rath Heart Coil VI", "Radiant Rath Heart Greaves VI"],
+          "s": ["Capacity Boost 7", "Unshaken Resolve 3", "Critical Element 3", "Recovery Booster 2", "Grace Under Pressure 2", "Health Boost 1", "Insight 1", "Hunting Instinct 1"],
+          "why": "Xây quanh Capacity Boost (dễ kích) và Unshaken Resolve. Set Pink Rathian bật Critical Element.",
+          "vis": "Ink of Might"
+        },
+        {
+          "n": "HBG Lửa vs Radiant", "when": "Quái Radiant yếu Lửa", "w": "Power Shooter VI (Lửa)",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Radiant Rathalos Vambraces VI", "Anja Coil VI", "Radiant Rathalos Greaves VI"],
+          "s": ["Fire Damage Up 7", "Critical Element 3", "Unshaken Resolve 3", "Grace Under Pressure 2", "Health Cycle 1", "Suppression Recovery 1", "Quick-Bite 1", "Adversity 1"],
+          "why": "Max Fire Damage Up, cộng Critical Element + Unshaken Resolve. Né vũ khí Affinity âm.",
+          "vis": "Ink of Flames"
+        },
+        {
+          "n": "HBG Sấm vs Radiant", "when": "Quái Radiant yếu Sấm", "w": "Arma Destroyer VI (Sấm)",
+          "a": ["Kadachi Helm VI", "Hunter's Mail VI", "Girros Vambraces VI", "Hunter's Coil VI", "Ingot Greaves VI"],
+          "s": ["Thunder Damage Up 7", "Ammo Enhancement 4", "Deterrence 2", "Weakspot Exploit 2", "Unleashed 1", "Fearless 1"],
+          "why": "Max Thunder Damage Up + Ammo Enhancement. Đi cùng Insight Reinforced Rifling.",
+          "vis": "Ink of Thunder"
+        },
+        {
+          "n": "HBG Nước vs Radiant", "when": "Quái Radiant yếu Nước", "w": "Radiant Water Cannon VI (Nước)",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Radiant Jyura Vambraces VI", "Tzitzi Coil VI", "Radiant Tzitzi Greaves VI"],
+          "s": ["Water Damage Up 7", "Unshaken Resolve 3", "Critical Element 3", "Grace Under Pressure 2", "Health Recovery 1", "Relentless Pursuit 1"],
+          "why": "Max Water Damage Up, cộng chí mạng hệ.",
+          "vis": "Ink of Water"
+        },
+        {
+          "n": "HBG Băng vs Radiant", "when": "Quái Radiant yếu Băng", "w": "Griffon Blazooka VI (Băng, Affinity −8%)",
+          "a": ["Radiant Legiana Helm VI", "Hunter's Mail VI", "Legiana Vambraces VI", "Hunter's Coil VI", "High Metal Greaves VI"],
+          "s": ["Ice Damage Up 7", "Ammo Enhancement 4", "Weakspot Exploit 3", "Blessing 2", "Roar Resistance 1"],
+          "why": "Max Ice Damage Up + Ammo Enhancement, đi cùng Reinforced Rifling. Chỉ dùng súng Affinity âm khi không có lựa chọn khác.",
+          "vis": "Ink of Frost"
+        },
+        {
+          "n": "HBG Rồng vs Radiant", "when": "Quái Radiant yếu Rồng", "w": "Blacksteel Cannon VI (Rồng) – hoặc Radiant Baan Roar VI",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Hornetaur Vambraces VI", "Diablos Nero Coil VI", "Bone Greaves VI"],
+          "s": ["Dragon Damage Up 7", "Critical Element 3", "Unshaken Resolve 3", "Stun Resistance 2", "Grace Under Pressure 2", "Breaker 1"],
+          "why": "Max Dragon Damage Up.",
+          "vis": "Ink of Dragon"
+        },
+        {
+          "n": "Bow quái thường", "when": "Quái thường", "w": "Radiant Rathslinger V (Lửa)",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Radiant Lumu Vambraces VI", "Pukei Coil VI", "Radiant Legiana Greaves VI"],
+          "s": ["Charged Power Shot 7", "Unshaken Resolve 3", "Critical Element 3", "Grace Under Pressure 2", "Blessing 1", "Ballistics 1"],
+          "why": "Max Charged Power Shot, luôn giữ charge. Vs Radiant: đổi sang [Hệ] Damage Up 7.",
+          "vis": "Ink of Might"
+        },
+        {
+          "n": "Long Sword Flash Draw", "when": "Quái thường", "w": "Radiant Stealer VI (Băng)",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Rathian Vambraces VI", "Radiant Diablos Coil VI", "Radiant Rathian Greaves VI"],
+          "s": ["Flash Draw 7", "Unshaken Resolve 3", "Critical Element 3", "Botanical Expert 2", "Grace Under Pressure 2"],
+          "why": "Damage từ Flash Draw + Unshaken Resolve. Insight Iai Technique: Humility để tra kiếm nhanh hơn.",
+          "vis": "Ink of Might"
+        },
+        {
+          "n": "Great Sword All-round", "when": "Quái thường", "w": "Radiant Red Wing VI (Lửa, Affinity 3%)",
+          "a": ["Radiant Rath Heart Helm VI", "Radiant Rath Heart Mail VI", "Baan Vambraces VI", "Radiant Rathalos Coil VI", "Radiant Anja Greaves VI"],
+          "s": ["Charge Enhancement 7", "Unshaken Resolve 3", "Critical Element 3", "Grace Under Pressure 2", "Deterrence 1"],
+          "why": "Max Charge Enhancement cho đòn tụ lực. Vs Radiant Lửa: Fire Damage Up 7 như build HBG Lửa.",
+          "vis": "Ink of Might"
+        }
+      ],
+      "eqNote": "Vũ khí hệ khác: Bow – Radiant Kadachi Strikebow VI (Sấm), Radiant Water Shot VI (Nước), Radiant Snowfletcher VI (Băng), Rosen Arrow VI (Rồng). Long Sword – Radiant Wyvern Blade \"Blood\" VI (Lửa), Radiant Dazzling Flash VI (Sấm), Radiant Dipterus VI (Nước), Blacksteel Long Sword VI (Rồng). Great Sword – Radiant Lightning Punisher VI (Sấm). Vũ khí Apex của HBG: Scintillant Bayard (giới hạn, mạnh trong season).",
+      "buddy": "Chọn theo hệ đang đánh (xem Buddy của main cùng hệ).",
+      "vis": true
+    },
+    {
+      "id": "midori", "n": "Midori", "r": "SSR", "el": "fire", "cls": "Assault", "w": "Long Sword", "wg": "ls", "tier": "SS",
+      "sum": "Main DPS lửa tốt nhất. Mạnh cả công lẫn thủ; né trong lúc dùng đòn đặc biệt sẽ nạp Spirit Gauge. Hợp quái yếu lửa như Ruger Aidal.",
+      "kit": [
+        ["Lối chơi", "Tích lực rồi xả bằng combo bùng nổ; né và phản đòn là nguồn damage chính."],
+        ["Spirit Gauge", "Né thành công khi đang dùng đòn đặc biệt sẽ tăng Spirit Gauge."],
+        ["Lưu ý team", "Suppress (khoá quái) lúc sai thời điểm làm Midori khó phản đòn."]
+      ],
+      "builds": [
+        {
+          "n": "Counter Boost + Spirit Bind Blade", "when": "Quái thường", "w": "Wyvern Blade \"Blood\" IV (Lửa 249, Affinity 4.8%)",
+          "a": ["Radiant Kadachi Helm IV", "Radiant Rathian Mail IV", "Jagras Vambraces IV", "Radiant Kulu Coil IV", "Radiant Kadachi Greaves IV"],
+          "s": ["Counter Boost 7", "Spirit Bind Blade 4", "Deterrence 2", "Recovery Booster 1", "Relentless Pursuit 1", "Insight 1", "Battle Spirit 1"],
+          "why": "Max hai skill hợp kit Midori; max cả hai còn cộng thêm chỉ số hệ."
+        },
+        {
+          "n": "Fire vs Radiant", "when": "Quái Radiant yếu Lửa", "w": "Wyvern Blade \"Blood\" IV",
+          "a": ["Rath Heart Helm IV", "Rathalos Mail IV", "Jagras Vambraces IV", "Anja Coil IV", "Rath Heart Greaves IV"],
+          "s": ["Fire Damage Up 7", "Spirit Bind Blade 4", "Health Cycle 2", "Health Boost 1", "Deterrence 1", "Quick-Bite 1", "Instinct 1"],
+          "why": "Max Fire Damage Up + Spirit Bind Blade. Instinct giúp đòn không bị dội."
+        }
+      ],
+      "buddy": "Kojiro (S): đòn Rupture +40% Lửa 10 giây. Aryo (S): rút vũ khí cộng dồn tới +24% Lửa."
+    },
+    {
+      "id": "keres", "n": "Keres", "r": "SSR", "el": "dragon", "cls": "Disruptor", "w": "Dual Blades", "wg": "db", "tier": "SS",
+      "sum": "DPS kiêm debuff hệ rồng. Ulti và Core Passive tăng sát thương rồng của cả team; mạnh vs hầu hết Elder Dragon. Tăng sức mạnh rất nhiều khi có dupe.",
+      "kit": [
+        ["Lối chơi", "Đòn lao xoay bám dính vào quái; bay lượn trên không."],
+        ["Debuff", "Gắn debuff rồng lên bộ phận quái, buff đồng đội hệ rồng."],
+        ["Ultimate", "Là đòn suppress (khoá quái)."]
+      ],
+      "builds": [
+        {
+          "n": "Combo Enhancement + Demonic Strength", "when": "Quái thường", "w": "Blacksteel Twins IV (Rồng 255)",
+          "a": ["Radiant Kulu Headpiece IV", "Odogaron Mail IV", "Radiant Girros Vambraces IV", "Kulu Coil IV", "Radiant Kulu Greaves IV"],
+          "s": ["Kulu-Ya-Ku's Skill (set)", "Combo Enhancement 7", "Demonic Strength 4", "Weakspot Exploit 3", "Fire Resistance 2", "Flinching-Free 1"],
+          "why": "Max Combo Enhancement + Demonic Strength; Weakspot Exploit tăng Affinity khi đánh điểm yếu."
+        },
+        {
+          "n": "Dragon vs Radiant", "when": "Quái Radiant yếu Rồng", "w": "Blacksteel Twins IV",
+          "a": ["Radiant Kulu Headpiece IV", "Diablos Mail IV", "Hornetaur Vambraces IV", "Radiant Odogaron Coil IV", "Bone Greaves IV"],
+          "s": ["Dragon Damage Up 7", "Demonic Strength 4", "Critical Element 1", "Health Cycle 1", "Weakspot Exploit 1", "Breaker 1"],
+          "why": "Max Dragon Damage Up, cộng Combo Enhancement cao nhất có thể."
+        }
+      ],
+      "buddy": "Devu (S): damage combo +20% Rồng. Daisho (S): Parry/Ferocity +28% Rồng."
+    },
+    {
+      "id": "freya", "n": "Freya", "r": "SSR", "el": "fire", "cls": "Support (beta: Disruptor)", "w": "Great Sword", "wg": "gs", "tier": "SS",
+      "sum": "Ra mắt 27/11 (v1.0.9). Main hoặc support tấn công: Ulti luôn quật ngã quái, Squadmate Skill làm quái nhận thêm 15% sát thương từ mọi hệ. Rất giá trị ở slot phụ.",
+      "kit": [
+        ["Inner Flame", "Tích Inner Flame rồi xả Flame Dance và Dragonbreaker Slash, damage rất cao."],
+        ["Ultimate", "Luôn topple (quật ngã) quái."],
+        ["Squadmate Skill", "Quái nhận +15% sát thương mọi hệ; kích khi né thành công."],
+        ["Điểm yếu", "Đánh cận chiến, không có Super Armor nên khó chơi khi tự điều khiển."]
+      ],
+      "builds": [
+        {
+          "n": "Khung Great Sword (gợi ý)", "when": "Quái thường", "w": "Great Sword hệ Lửa tốt nhất bạn có", "a": [],
+          "s": ["Charge Enhancement 7", "Wrecker 4", "Breaker 1"],
+          "why": "Chưa có build chính thức. Dùng khung GS của Pyro/Luxheart: Charge Enhancement cho đòn tụ lực, Wrecker khi làm quái loạng choạng.",
+          "guess": true
+        },
+        {
+          "n": "Fire vs Radiant (gợi ý)", "when": "Quái Radiant yếu Lửa", "w": "Great Sword hệ Lửa", "a": [],
+          "s": ["Fire Damage Up 7", "Wrecker 4", "Critical Element 1"],
+          "why": "Max Fire Damage Up theo khung chung.",
+          "guess": true
+        }
+      ],
+      "buddy": "Aryo (S): rút vũ khí cộng dồn tới +24% Lửa."
+    },
+    {
+      "id": "stylia", "n": "Stylia", "r": "SSR", "el": "ice", "cls": "Support", "w": "Bow", "wg": "bow", "tier": "SS",
+      "sum": "Ra mắt 27/11 (v1.0.9). Buffer mạnh nhất cho mọi hệ: Ulti tăng mạnh sát thương mọi hệ cho đồng đội, Squadmate Skill tăng sát thương chí mạng hệ. Để slot phụ là tốt nhất.",
+      "kit": [
+        ["Ultimate", "Tăng mạnh sát thương mọi hệ cho đồng đội. Bật ngay trước đòn đặc biệt của main."],
+        ["Squadmate Skill", "Tăng Elemental Critical Damage."],
+        ["Vị trí", "Phát huy tốt nhất khi AI điều khiển ở slot phụ."]
+      ],
+      "builds": [
+        {
+          "n": "Khung Bow (gợi ý)", "when": "Quái thường", "w": "Bow hệ Băng tốt nhất bạn có", "a": [],
+          "s": ["Charged Power Shot 7", "Bow Skill Boost 4"],
+          "why": "Chưa có build chính thức. Dùng khung Bow của Luka/Madelyn.",
+          "guess": true
+        },
+        {
+          "n": "Ice vs Radiant (gợi ý)", "when": "Quái Radiant yếu Băng", "w": "Bow hệ Băng", "a": [],
+          "s": ["Ice Damage Up 7", "Bow Skill Boost 4"],
+          "why": "Max Ice Damage Up theo khung chung.",
+          "guess": true
+        }
+      ],
+      "buddy": "Elwin (S): bắn Bow tụ lực tối đa +20% Băng."
+    },
+    {
+      "id": "pepper", "n": "Pepper", "r": "SSR", "el": "water", "cls": "Disruptor", "w": "Heavy Bowgun", "wg": "hbg", "tier": "S",
+      "sum": "Main nước kiêm support. Ulti và passive mạnh, bay trên không lâu giữ damage đều, Ulti bắn đạn gây tê liệt lâu. Burst đầu trận khiêm tốn.",
+      "kit": [
+        ["Lối chơi", "Lao vào quái sẽ bật lên trời để bắn liên tục trên không."],
+        ["Ultimate", "Bắn đạn gây tê liệt (suppress) trong thời gian dài."]
+      ],
+      "builds": [
+        {
+          "n": "Combo Enhancement + Ammo Enhancement", "when": "Quái thường", "w": "Radiant Water Cannon IV (Nước 261; Normal ×8, Slicing ×3)",
+          "a": ["Radiant Girros Mask IV", "Hunter's Mail IV", "Radiant Girros Vambraces IV", "Hunter's Coil IV", "Radiant Kulu Greaves IV"],
+          "s": ["Great Girros's Command (set)", "Wilds Mastery (set)", "Combo Enhancement 7", "Ammo Enhancement 4", "Weakspot Exploit 3", "Flinching-Free 1"],
+          "why": "Combo Enhancement dễ giữ hơn Airborne với Pepper; Weakspot Exploit tăng Affinity đáng kể."
+        },
+        {
+          "n": "Water vs Radiant", "when": "Quái Radiant yếu Nước", "w": "Radiant Water Cannon IV",
+          "a": ["Jyura Helm IV", "Tzitzi Mail IV", "King Beetle Brachia IV", "Tzitzi Coil IV", "Legiana Greaves IV"],
+          "s": ["Water Damage Up 7", "Ammo Enhancement 4", "Blessing 2", "Unleashed 1", "Critical Element 1", "Suppression Recovery 1"],
+          "why": "Max Water Damage Up + Ammo Enhancement."
+        }
+      ],
+      "buddy": "Hoppy (S): đang bay trên không +28% Nước."
+    },
+    {
+      "id": "luka", "n": "Luka", "r": "SSR", "el": "thunder", "cls": "Assault", "w": "Bow", "wg": "bow", "tier": "S",
+      "sum": "Main DPS sấm tầm xa. Mũi tên xuyên gây damage cao, nhất là với quái lớn; burst đầu trận rất cao. Step giúp né dễ.",
+      "kit": [
+        ["Lối chơi", "Cơ động, đổi vị trí mà không mất nhịp; mũi tên xuyên nên chú ý góc bắn."],
+        ["Burst", "Burst mở màn rất cao."]
+      ],
+      "builds": [
+        {
+          "n": "Charged Power Shot + Bow Skill Boost", "when": "Quái thường", "w": "Radiant Kadachi Strikebow IV (Sấm 263, Affinity 2.4%)",
+          "a": ["Radiant Pukei Hood IV", "Radiant Pukei Mail IV", "Radiant Lumu Vambraces IV", "Pukei Coil IV", "Radiant Pukei Greaves IV"],
+          "s": ["Pukei-Pukei Territory (set)", "Charged Power Shot 7", "Bow Skill Boost 4", "Flawless 2", "Improviser 2", "Suppression Recovery 1", "Ballistics 1"],
+          "why": "Skill damage hợp Luka + skill giúp săn mượt."
+        },
+        {
+          "n": "Thunder vs Radiant", "when": "Quái Radiant yếu Sấm", "w": "Radiant Kadachi Strikebow IV",
+          "a": ["Pukei Hood IV", "Radiant Girros Mail IV", "Girros Vambraces IV", "Radiant Girros Coil IV", "Radiant Pukei Greaves IV"],
+          "s": ["Great Girros's Command (set)", "Thunder Damage Up 7", "Bow Skill Boost 4", "Unleashed 1", "Deterrence 1", "Ballistics 1"],
+          "why": "Max Thunder Damage Up."
+        }
+      ],
+      "buddy": "Pipa (S): đòn xuyên +32% Sấm. Pheasant (S): Parry +20% Sấm."
+    },
+    {
+      "id": "arkaya", "n": "Arkaya", "r": "SSR", "el": "dragon", "cls": "Support", "w": "Lance", "wg": "lance", "tier": "S",
+      "sum": "Support phòng thủ: Ulti cho khiên + buff Affinity, Squadmate Skill cho khiên và nạp Ulti. Vẫn gây damage rồng tốt. Chưa có dupe thì Madelyn tốt hơn – đừng đầu tư sớm.",
+      "kit": [
+        ["Ultimate", "Khiên + buff Affinity cho team."],
+        ["Squadmate Skill", "Thêm khiên và nạp Ultimate."],
+        ["Lối chơi", "Moveset phòng thủ, Perfect Guard rồi phản đòn."]
+      ],
+      "builds": [
+        {
+          "n": "Pierce + Perfect Guard", "when": "Quái thường (khi tự điều khiển)", "w": "Blacksteel Lance IV (Rồng 261)",
+          "a": ["Alloy Helm IV", "Lumu Mail IV", "Ingot Vambraces IV", "Diablos Coil IV", "Radiant Barroth Greaves IV"],
+          "s": ["Offensive Defense 6", "Pierce 4", "Guard Technique 2", "Weakspot Follow-Up 2", "Blessing 1", "Breaker 1"],
+          "why": "Offensive Defense tăng sức mạnh Perfect Guard, dễ nối đòn; Pierce max tăng chỉ số hệ."
+        },
+        {
+          "n": "Dragon Damage", "when": "Quái yếu Rồng", "w": "Blacksteel Lance IV",
+          "a": ["Radiant Diablos Helm V", "Diablos Mail IV", "Hornetaur Vambraces IV", "Diablos Coil IV", "Bone Greaves IV"],
+          "s": ["Diablos's Footing (set)", "Dragon Damage Up 7", "Pierce 4", "Guard Technique 1", "Critical Element 1", "Breaker 1"],
+          "why": "Max Dragon Damage Up, kèm skill kích khi Perfect Guard."
+        }
+      ],
+      "buddy": "Nailu (S): tạo khiên cho đồng đội +40% Rồng."
+    },
+    {
+      "id": "haze", "n": "Haze", "r": "SSR", "el": "thunder", "cls": "Support", "w": "Dual Blades", "wg": "db", "tier": "S",
+      "sum": "Buffer toàn năng: tăng Affinity và Elemental Crit Damage cho mọi hệ. Không cần gacha – mua ở Guild Shop: 30 phiếu × 800 = 24.000 Guild Emblem.",
+      "kit": [
+        ["Core Passive – Serpent's Shadow", "Mỗi combo +1 stack, tối đa 5 (+3%/stack, tối đa +15% damage). Bị trúng đòn mất hết stack."],
+        ["Skill 1 – Demon Mode", "Tăng tấn công và tốc độ, mỗi hit nạp thanh Demon; đầy thì vào Archdemon Mode."],
+        ["Skill 2 – Circling Chain Slash", "Lao chéo + chém xoay; ở Archdemon thành Falling Leaf Slash."],
+        ["Skill 3 – Waning Moon Slash", "Ở Archdemon thành Crimson Fang Slash: tiêu thanh, kết thúc bằng finisher; trong lúc đó né thành Deflection."],
+        ["Squadmate – Waning Moon Charge", "Khi Burst Skill của main trúng: team +7 năng lượng Ulti, main +11 nữa, +15% Affinity 15 giây. Hồi 50 giây."],
+        ["Ultimate – Scarlet Mark", "+6% Elemental Crit Damage trong vùng, đánh dấu 12 giây; đủ 12 hit thì nổ cho team +25% Elemental Crit Damage ít nhất 8 giây."],
+        ["Rotation", "Demon Mode → Waning Moon → Circling Chain Slash ×3 → Waning Moon (vào Archdemon) → Crimson Fang Slash liên tục tới hết thanh. Đừng ở lâu trong Demon Mode."]
+      ],
+      "builds": [
+        {
+          "n": "Khung Dual Blades (gợi ý)", "when": "Khi tự điều khiển", "w": "Dual Blades hệ Sấm", "a": [],
+          "s": ["Combo Enhancement 7", "Demonic Strength 4", "Weakspot Exploit 3"],
+          "why": "Chưa có build chính thức. Dùng khung DB của Keres/Raya; Combo Enhancement hợp Serpent's Shadow.",
+          "guess": true
+        },
+        {
+          "n": "Thunder vs Radiant (gợi ý)", "when": "Quái Radiant yếu Sấm", "w": "Dual Blades hệ Sấm", "a": [],
+          "s": ["Thunder Damage Up 7", "Demonic Strength 4"],
+          "why": "Max Thunder Damage Up theo khung chung.",
+          "guess": true
+        }
+      ],
+      "buddy": "Pheasant (buddy riêng của Haze, S): Parry +20% Sấm."
+    },
+    {
+      "id": "madelyn", "n": "Madelyn", "r": "SR", "el": "water", "cls": "Support", "w": "Bow", "wg": "bow", "tier": "A",
+      "sum": "SR đáng nuôi nhất: Ulti hồi máu cả team + tăng damage, Squadmate Skill tăng mạnh damage nước của đồng đội. Damage khá, dễ điều khiển, là SR tầm xa duy nhất.",
+      "kit": [
+        ["Spore", "Gắn stack bào tử lên quái rồi kích nổ gây damage phá."],
+        ["Ultimate", "Hồi máu toàn đội + tăng sát thương."],
+        ["Squadmate Skill", "Tăng mạnh damage nước của đồng đội; kích khi gây damage trên không."],
+        ["Lưu ý", "Hồi máu tức thời ban đầu yếu, cần nâng cấp."]
+      ],
+      "builds": [
+        {
+          "n": "Charged Power Shot + Bow Skill Boost", "when": "Quái thường", "w": "Radiant Water Shot IV (Nước 261)",
+          "a": ["Radiant Pukei Hood IV", "Radiant Pukei Mail IV", "Radiant Lumu Vambraces IV", "Pukei Coil IV", "Radiant Pukei Greaves IV"],
+          "s": ["Pukei-Pukei Territory (set)", "Charged Power Shot 7", "Bow Skill Boost 4", "Flawless 2", "Improviser 2", "Suppression Recovery 1"],
+          "why": "Max Charged Power Shot + Bow Skill Boost."
+        },
+        {
+          "n": "Water vs Radiant", "when": "Quái Radiant yếu Nước", "w": "Radiant Water Shot IV",
+          "a": ["Pukei Hood IV", "Tzitzi Mail IV", "Radiant Jyura Vambraces IV", "Tzitzi Coil IV", "Radiant Pukei Greaves IV"],
+          "s": ["Water Damage Up 7", "Bow Skill Boost 4", "Health Recovery 1", "Blessing 1", "Ballistics 1", "Flawless 1"],
+          "why": "Max Water Damage Up, kèm Bow Skill Boost và Ballistics."
+        }
+      ],
+      "buddy": "Ravinge (A): +3% damage hệ cho cả team – Buddy Support SR tốt nhất."
+    },
+    {
+      "id": "luxheart", "n": "Luxheart", "r": "SR", "el": "thunder", "cls": "Disruptor", "w": "Great Sword", "wg": "gs", "tier": "A",
+      "sum": "Khoá quái: Ulti chớp sáng làm quái choáng rất lâu, có thể cộng tới 3 lần. Core Passive tăng damage lên quái bị choáng. SR sấm duy nhất.",
+      "kit": [
+        ["Ultimate", "Flash làm quái choáng lâu; tích được tối đa 3 lần."],
+        ["Core Passive", "Khi bật chuyên hệ sấm, tăng damage lên quái đang choáng."],
+        ["Heat", "Tích stack nhiệt từ đòn tấn công và phòng thủ. Chậm nhưng mạnh, ít sơ hở."]
+      ],
+      "builds": [
+        {
+          "n": "Perfect Guard + Wrecker", "when": "Quái thường", "w": "Radiant Lightning Punisher IV (Sấm 269)",
+          "a": ["Alloy Helm IV", "Lumu Mail IV", "Radiant Anja Vambraces IV", "Rathalos Coil IV", "Lumu Greaves IV"],
+          "s": ["Paolumu's Presence (set)", "Offensive Defense 7", "Wrecker 4", "Fire Resistance 2", "Breaker 2", "Blessing 1"],
+          "why": "Offensive Defense kích khi Perfect Guard, hợp lối chơi Luxheart; Wrecker chỉ có ở GS."
+        },
+        {
+          "n": "Thunder vs Radiant", "when": "Quái Radiant yếu Sấm", "w": "Radiant Lightning Punisher IV",
+          "a": ["Anja Helm IV", "Radiant Girros Mail IV", "(phần còn lại: Kadachi + Baan)"],
+          "s": ["Thunder Damage Up", "Charge Enhancement", "Immovable Stance"],
+          "why": "Set Kadachi tăng damage sấm; Charge Enhancement và Immovable Stance từ set Baan tăng damage gốc."
+        }
+      ],
+      "insight": "Dazzling Display: tăng damage lên quái bị choáng.",
+      "buddy": "Barim (A): +10% thời gian suppress – hợp Disruptor."
+    },
+    {
+      "id": "raya", "n": "Raya", "r": "SR", "el": "fire", "cls": "Disruptor", "w": "Dual Blades", "wg": "db", "tier": "B",
+      "sum": "Ulti đặt bẫy hố trói quái hoàn toàn. Dễ chơi, damage lửa ổn. Bẫy hố vô tác dụng với Elder Dragon, và lúc quái bị bẫy thì một số bộ phận (đuôi) không đánh được.",
+      "kit": [
+        ["Ultimate", "Pitfall Trap trói quái."],
+        ["Demon Mode", "Damage lửa liên tục cao."],
+        ["Skill 2", "Né rồi nối vào đòn phản mạnh."]
+      ],
+      "builds": [
+        {
+          "n": "Combo Enhancement + Demonic Strength", "when": "Quái thường", "w": "Blood-drinker Chainblade IV (Lửa 249, Affinity 4.8%)",
+          "a": ["Radiant Kulu Headpiece IV", "Odogaron Mail IV", "Radiant Girros Vambraces IV", "Kulu Coil IV", "Radiant Kulu Greaves IV"],
+          "s": ["Kulu-Ya-Ku's Skill (set)", "Combo Enhancement 7", "Demonic Strength 4", "Weakspot Exploit 3", "Fire Resistance 2"],
+          "why": "Giống build Keres; Weakspot Exploit tăng Affinity."
+        },
+        {
+          "n": "Fire vs Radiant", "when": "Quái Radiant yếu Lửa", "w": "Blood-drinker Chainblade IV", "a": [],
+          "s": ["Fire Damage Up 7", "Combo Enhancement", "Demonic Strength"],
+          "why": "Max Fire Damage Up, giữ Combo Enhancement + Demonic Strength."
+        }
+      ],
+      "buddy": "Falee Hendsom (A): +8% phá bộ phận vs quái bị suppress. Barim (A)."
+    },
+    {
+      "id": "pyro", "n": "Pyro", "r": "SSR", "el": "dragon", "cls": "Assault", "w": "Great Sword", "wg": "gs", "tier": "B",
+      "sum": "Assault chắc chắn: đòn có Super Armor, dễ ép đòn. Đánh trên không gây damage rồng nhưng tốn máu, đổi lại nạp thanh tụ lực nhanh hơn. Ulti đơn giản.",
+      "kit": [
+        ["Lối chơi", "Đòn không bị ngắt; biến đòn của quái thành lợi thế."],
+        ["Đổi máu lấy lực", "Mất máu giúp tụ lực nhanh hơn."]
+      ],
+      "builds": [
+        {
+          "n": "Charge Enhancement + Wrecker", "when": "Quái thường", "w": "Dragonbone Cleaver IV (Rồng 255)",
+          "a": ["Baan Helm IV", "Anja Mail IV", "Baan Vambraces IV", "Rathalos Coil IV", "Rathalos Greaves IV"],
+          "s": ["Radobaan's Bulwark (set)", "Charge Enhancement 7", "Wrecker 4", "Fire Resistance 3", "Weakspot Exploit 1", "Breaker 1"],
+          "why": "Cả hai skill max đều cộng chỉ số hệ và tăng damage khi kích."
+        },
+        {
+          "n": "Dragon vs Radiant", "when": "Quái yếu Rồng, ưu tiên phá bộ phận", "w": "Dragonbone Cleaver IV",
+          "a": ["Anja Helm IV", "Diablos Mail IV", "Hornetaur Vambraces IV", "Rathalos Coil IV", "Bone Greaves IV"],
+          "s": ["Dragon Damage Up 7", "Wrecker 4", "Critical Element 1", "Health Boost 1", "Breaker 1"],
+          "why": "Phá bộ phận quái yếu Rồng."
+        }
+      ],
+      "buddy": "Daisho (S): Parry/Ferocity +28% Rồng. Devu (S)."
+    },
+    {
+      "id": "ryunosuke", "n": "Ryunosuke", "r": "SR", "el": "fire", "cls": "Support", "w": "Long Sword", "wg": "ls", "tier": "B",
+      "sum": "Support lửa gần như bắt buộc nếu có Midori: Ulti tăng damage lửa + miễn hiệu ứng xấu, Squadmate chữa trạng thái và hồi máu.",
+      "kit": [
+        ["Feast", "Tích tối đa 3 buff; đủ cả 3 thì vào trạng thái cường hoá."],
+        ["Ultimate", "Buff damage lửa + miễn trạng thái xấu cho đồng đội."],
+        ["Squadmate Skill", "Chữa trạng thái xấu và hồi máu."]
+      ],
+      "builds": [
+        {
+          "n": "Bento Lover + Spirit Bind Blade", "when": "Quái thường", "w": "Wyvern Blade \"Blood\" IV (Lửa 249)",
+          "a": ["Rathian Helm IV", "Radiant Rathian Mail IV", "Diablos Vambraces IV", "Radiant Jagras Coil IV", "Diablos Greaves IV"],
+          "s": ["Diablos's Footing (set)", "Bento Lover 7", "Spirit Bind Blade 4", "Guard Technique 1", "Unleashed 1", "Weakspot Follow-Up 1"],
+          "why": "Skill 1 của Ryunosuke kích Bento Lover – cốt lõi lối chơi; cả hai skill luôn bật."
+        },
+        {
+          "n": "Fire Damage", "when": "Quái Radiant yếu Lửa", "w": "Wyvern Blade \"Blood\" IV",
+          "a": ["Rath Heart Helm IV", "Rathalos Mail IV", "Jagras Vambraces IV", "Anja Coil IV", "Rath Heart Greaves IV"],
+          "s": ["Fire Damage Up 7", "Spirit Bind Blade 4", "Health Cycle 2", "Health Boost 1", "Instinct 1"],
+          "why": "Vừa gây damage vừa support."
+        }
+      ],
+      "buddy": "Ravinge (A): +3% damage hệ cho cả team."
+    },
+    {
+      "id": "rhodes", "n": "Rhodes", "r": "SSR", "el": "ice", "cls": "Assault", "w": "Hammer", "wg": "hammer", "tier": "B",
+      "sum": "DPS băng hiếm hoi. Tiêu Core Energy để gây damage lớn, đổi Steam Energy thành Core Energy. Muốn damage cao phải làm đúng nhiều bước liên tục.",
+      "kit": [
+        ["Core Energy", "Tiêu để ra đòn mạnh; Steam Energy chuyển thành Core Energy."],
+        ["Phòng thủ", "Perfect Evade và phản đòn giảm sơ hở."],
+        ["Mẹo", "Cho cầm vũ khí tê liệt để kéo dài suppress (team Băng)."]
+      ],
+      "builds": [
+        {
+          "n": "Intimidation + Charge Enhancement", "when": "Quái thường, nhắm đầu để stun", "w": "Diablos Sledge IV (Băng 272, Affinity −7.2%)",
+          "a": ["Baan Helm IV", "Baan Mail IV", "Baan Vambraces IV", "Radiant Anja Coil IV", "Chainmail Trousers IV"],
+          "s": ["Radobaan's Bulwark (set)", "Charge Enhancement 6", "Intimidation 4", "Fearless 2", "Unleashed 1", "Breaker 1"],
+          "why": "Intimidation là skill tốt nhất cho Hammer."
+        },
+        {
+          "n": "Ice vs Radiant", "when": "Quái Radiant yếu Băng", "w": "Diablos Sledge IV",
+          "a": ["Baan Helm IV", "High Metal Mail IV", "Baan Vambraces IV", "Chainmail Belt IV", "High Metal Greaves IV"],
+          "s": ["Radobaan's Bulwark (set)", "Silence of the Veins (set)", "Ice Damage Up 7", "Charge Enhancement 5", "Unleashed 1"],
+          "why": "Max Ice Damage Up, Charge Enhancement cho đòn tụ lực Rhodes dùng thường xuyên."
+        }
+      ],
+      "buddy": "Ro (S): damage tụ lực +20% Băng."
+    },
+    {
+      "id": "ouyang", "n": "Ouyang Varen", "r": "SR", "el": "water", "cls": "Assault", "w": "Lance", "wg": "lance", "tier": "C",
+      "sum": "Lance an toàn: Perfect Guard và phản đòn, tích Sharpness để tăng damage. Ulti dựng khiên bảo vệ đồng đội rồi gây damage + làm quái loạng choạng.",
+      "kit": [
+        ["Sharpness", "Tích khi tấn công hoặc phản đòn; đầy thì skill được cường hoá."],
+        ["Ultimate", "Dịch chuyển tới main, chặn đòn và ngắt chuỗi tấn công. Bật trước khi đòn quái chạm."],
+        ["Insight", "Xoá trạng thái xấu và tăng hiệu quả phá bộ phận."]
+      ],
+      "builds": [
+        {
+          "n": "Counter Boost + Pierce", "when": "Quái thường", "w": "Radiant Water Spike IV (Nước 269)",
+          "a": ["Radiant Kadachi Helm IV", "Ruger Aidal Guard IV", "Vespoid Vambraces IV", "Diablos Coil IV", "Radiant Barroth Greaves IV"],
+          "s": ["Counter Boost 7", "Pierce 4", "Guard Technique 2", "Weakspot Follow-Up 2", "Rejuvenation 1", "Insight 1"],
+          "why": "Counter Boost dễ kích với kit Ouyang; Pierce tăng chỉ số hệ."
+        },
+        {
+          "n": "Water vs Radiant", "when": "Quái Radiant yếu Nước", "w": "Radiant Water Spike IV",
+          "a": ["Radiant Diablos Helm V", "Tzitzi Mail IV", "Radiant Jyura Vambraces IV"],
+          "s": ["Water Damage Up 7", "Pierce"],
+          "why": "Nguồn chỉ công bố một phần build này."
+        }
+      ],
+      "buddy": "Barim (A): +10% thời gian suppress."
+    }
+  ],
+  "teams": [
+    {
+      "n": "Lửa – mạnh nhất", "el": "fire", "m": ["midori", "freya", "ryunosuke", "stylia"],
+      "s": "Arkaya thay Stylia; Keres hoặc Raya thay Freya.",
+      "t": "Squadmate của Freya kích khi né thành công, hợp lối né-phản của Midori. Bật Ulti Ryunosuke và Stylia ngay trước đòn đặc biệt của Midori. Cẩn thận suppress làm Midori khó phản đòn."
+    },
+    {
+      "n": "Nước", "el": "water", "m": ["pepper", "ouyang", "stylia", "madelyn"],
+      "s": "Arkaya thay Ouyang Varen; Keres hoặc Haze thay Stylia.",
+      "t": "Dễ kiếm qua gacha thường. Insight của Ouyang Varen xoá trạng thái xấu và tăng phá bộ phận."
+    },
+    {
+      "n": "Sấm", "el": "thunder", "m": ["luka", "luxheart", "freya", "stylia"],
+      "s": "Arkaya hoặc Haze thay Stylia; Fated Adventurer (GS) thay Freya.",
+      "t": "Giữ quái bằng Ulti Luxheart/Freya, bật Ulti Stylia rồi xả đòn đặc biệt. Insight Dazzling Display của Luxheart tăng damage lên quái bị choáng."
+    },
+    {
+      "n": "Băng", "el": "ice", "m": ["fa", "freya", "rhodes", "stylia"],
+      "s": "Madelyn thay Rhodes nếu thiếu.",
+      "t": "Fated Adventurer cầm Heavy Bowgun băng làm main. Cho Rhodes cầm vũ khí tê liệt để kéo dài suppress."
+    },
+    {
+      "n": "Rồng", "el": "dragon", "m": ["keres", "arkaya", "freya", "stylia"],
+      "s": "Pyro hoặc Fated Adventurer (GS) thay Keres/Freya; Luxheart thay Freya/Stylia.",
+      "t": "Khiên Arkaya + suppress Freya giữ an toàn, Keres và Stylia chồng damage rồng. Có thể để Arkaya làm main. Mạnh vs Elder Dragon."
+    },
+    {
+      "n": "Lửa – chưa có Freya/Stylia", "el": "fire", "m": ["midori", "ryunosuke", "fa", "haze"],
+      "s": "Fated Adventurer cầm Long Sword lửa.",
+      "t": "Chồng buff lên Midori; Fated Adventurer làm suppress."
+    },
+    {
+      "n": "Sấm – chưa có Freya/Stylia", "el": "thunder", "m": ["luka", "luxheart", "fa", "haze"],
+      "s": "Fated Adventurer cầm Great Sword sấm.",
+      "t": "Bắn tầm xa vừa né vừa đánh. Chú ý góc bắn xuyên."
+    },
+    {
+      "n": "Rồng – chưa có Freya/Stylia", "el": "dragon", "m": ["arkaya", "keres", "pyro", "haze"],
+      "s": "Pyro làm main cũng được.",
+      "t": "Chồng buff rồng, hồi máu, khiên giảm sát thương."
+    },
+    {
+      "n": "Lửa giá rẻ", "el": "fire", "m": ["midori", "ryunosuke", "raya", null],
+      "s": "Slot 4: Madelyn hoặc Haze (buff mọi hệ).",
+      "t": "Mọi slot đều tăng damage lửa. Bỏ Raya khi đánh Elder Dragon vì bẫy hố vô tác dụng."
+    },
+    {
+      "n": "F2P Lửa", "el": "fire", "m": ["fa", "raya", "ryunosuke", "luxheart"],
+      "s": "Thiếu máu hoặc không có Luxheart: thay Madelyn.",
+      "t": "Fated Adventurer cầm Great Sword lửa. Chỉ cần SR."
+    },
+    {
+      "n": "F2P Nước đa dụng", "el": "water", "m": ["fa", "madelyn", "ouyang", "luxheart"],
+      "s": "Quái không yếu nước: thay Ouyang bằng SSR đánh đúng hệ yếu.",
+      "t": "Madelyn hồi máu, Ouyang đỡ đòn, Luxheart khoá quái để bảo vệ Fated Adventurer."
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "app": {
+    "name": "MHO Information Hunters",
+    "tagline": "Build, skill, đội hình, trang bị và visage cho mọi Adventurer",
+    "footer": "Wiki cá nhân, không chính thức. Monster Hunter Outlanders và hình ảnh thuộc Capcom / TiMi Studio.",
+    "notConfigured": "Chưa cấu hình Supabase",
+    "notConfiguredHint": "Tạo .env.local từ .env.example và điền VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (in ra bởi `npx supabase start`).",
+    "loadError": "Không tải được dữ liệu",
+    "retry": "Thử lại",
+    "notFound": "Không tìm thấy trang",
+    "backHome": "Về trang chủ"
+  },
+  "nav": {
+    "home": "Trang chủ",
+    "admin": "Quản trị",
+    "search": "Tìm Adventurer…",
+    "searchHint": "Nhấn / để tìm"
+  },
+  "patch": {
+    "label": "Patch",
+    "current": "hiện tại",
+    "viewing": "Đang xem patch {{version}}",
+    "backToCurrent": "Về patch hiện tại",
+    "draft": "Bản nháp",
+    "changes": "Thay đổi patch {{version}}",
+    "previous": "So với {{version}}",
+    "tierChanges": "Tier thay đổi",
+    "buildChanges": "Build mới / đổi",
+    "teamChanges": "Team mới / đổi",
+    "nothing": "Không có thay đổi",
+    "new": "Mới",
+    "updated": "Cập nhật",
+    "lastUpdated": "Cập nhật lần cuối {{date}} · patch {{patch}}"
+  },
+  "home": {
+    "heroTitle": "Meta hiện tại",
+    "heroSub": "Bảng xếp hạng Adventurer theo tier, lọc theo hệ, class và độ hiếm.",
+    "all": "Tất cả",
+    "count": "{{count}} Adventurer",
+    "empty": "Không có Adventurer nào khớp bộ lọc."
+  },
+  "filters": {
+    "element": "Hệ",
+    "class": "Class",
+    "rarity": "Độ hiếm"
+  },
+  "tabs": {
+    "build": "Build",
+    "skill": "Skill",
+    "team": "Đội hình",
+    "equip": "Trang bị",
+    "visage": "Visage"
+  },
+  "character": {
+    "tier": "Tier",
+    "rarity": "Độ hiếm",
+    "element": "Hệ",
+    "class": "Class",
+    "weapon": "Vũ khí",
+    "allWeapons": "Mọi vũ khí",
+    "prev": "Trước",
+    "next": "Sau",
+    "notFound": "Không tìm thấy Adventurer này ở patch đang xem."
+  },
+  "build": {
+    "whenToUse": "Khi nào dùng",
+    "why": "Lý do",
+    "weapon": "Vũ khí",
+    "skills": "Skill trang bị",
+    "buddy": "Buddy",
+    "insight": "Insight",
+    "inferred": "Suy luận",
+    "inferredHint": "Chưa có nguồn chính thức – suy ra từ khung vũ khí.",
+    "radiant": "vs Radiant",
+    "normal": "Quái thường",
+    "set": "Set",
+    "source": "Nguồn",
+    "alt": "Thay thế",
+    "noBuild": "Chưa có build."
+  },
+  "skill": {
+    "kit": "Bộ kỹ năng",
+    "equipped": "Skill của build đang chọn",
+    "kinds": {
+      "passive": "Core Passive",
+      "skill1": "Skill 1",
+      "skill2": "Skill 2",
+      "skill3": "Skill 3",
+      "ultimate": "Ultimate",
+      "squadmate": "Squadmate",
+      "coop": "Co-op",
+      "note": "Ghi chú"
+    }
+  },
+  "team": {
+    "main": "MAIN",
+    "free": "Slot tự do",
+    "swaps": "Thay thế",
+    "f2p": "F2P",
+    "none": "Chưa có đội hình nào chứa Adventurer này."
+  },
+  "equip": {
+    "armor": "Giáp",
+    "note": "Ghi chú trang bị",
+    "empty": "Trống",
+    "rank": "Bậc"
+  },
+  "visage": {
+    "core": "Core",
+    "set2": "Set 2 món",
+    "set4": "Set 4 món",
+    "empty": "Chưa có dữ liệu"
+  },
+  "admin": {
+    "title": "Quản trị",
+    "signIn": "Đăng nhập",
+    "signOut": "Đăng xuất",
+    "email": "Email",
+    "sendLink": "Gửi magic link",
+    "linkSent": "Đã gửi link đăng nhập tới {{email}}.",
+    "github": "Đăng nhập bằng GitHub",
+    "inviteOnly": "Chỉ tài khoản được mời mới đăng nhập được.",
+    "noAccess": "Chưa được cấp quyền",
+    "noAccessHint": "Tài khoản của bạn đang là viewer. Nhờ admin nâng quyền editor.",
+    "dashboard": "Dashboard",
+    "characters": "Nhân vật",
+    "builds": "Build",
+    "teams": "Team",
+    "library": "Thư viện",
+    "lookups": "Danh mục",
+    "patches": "Patch",
+    "history": "Lịch sử",
+    "users": "Người dùng",
+    "comingSoon": "Màn hình này sẽ có ở giai đoạn tiếp theo (DOCUMENTATION mục 8).",
+    "currentPatch": "Patch hiện tại",
+    "draftPatch": "Patch nháp",
+    "noDraft": "Không có",
+    "recentChanges": "Thay đổi gần đây",
+    "warnings": "Cảnh báo dữ liệu",
+    "missingEn": "{{count}} nhân vật thiếu bản tiếng Anh",
+    "role": "Quyền"
+  }
+}
