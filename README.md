@@ -124,7 +124,7 @@ npx supabase functions deploy sync-sources --use-api    # --use-api: không cầ
 Tuỳ chọn: `npx supabase secrets set ANTHROPIC_MODEL=...` (mặc định `claude-sonnet-5-5`), `SYNC_COOLDOWN_MINUTES=10`.
 
 Chạy local với Docker: tạo `supabase/functions/.env` chứa `ANTHROPIC_API_KEY=...` rồi `npx supabase functions serve`.
-
+ 
 Thêm / tắt nguồn: sửa cột `attributes` của bảng `sources` trong Dashboard (`{"sync": true, "kind": "builds", "trust": "primary", "weapon": "ls"}`).
 
 > Một số trang hướng dẫn có điều khoản hạn chế việc tự động đọc nội dung – hãy kiểm tra điều khoản nguồn trước khi dùng. AI chỉ trích dữ liệu (tên skill, level, món giáp) và tự viết lại phần mô tả.
