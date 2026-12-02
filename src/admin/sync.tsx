@@ -95,7 +95,7 @@ export function SyncButton() {
     queryFn: async () => {
       const { data, error: err } = await supabase.from('sync_runs').select('*').eq('id', runId!).single();
       if (err) throw err;
-      return data as SyncRun;
+      return data as unknown as SyncRun;
     },
   });
 
@@ -104,7 +104,7 @@ export function SyncButton() {
     queryKey: ['admin', 'sync-last'],
     queryFn: async () => {
       const { data } = await supabase.from('sync_runs').select('*').order('id', { ascending: false }).limit(1).maybeSingle();
-      return (data as SyncRun | null) ?? null;
+      return (data as unknown as SyncRun | null) ?? null;
     },
   });
 
@@ -207,7 +207,7 @@ export function ProposalsScreen() {
     queryFn: async () => {
       const { data, error } = await supabase.from('game_patches').select('id, version, ord, status').order('ord', { ascending: false });
       if (error) throw error;
-      return data as PatchRow[];
+      return data as unknown as PatchRow[];
     },
   });
   const drafts = useMemo(() => (patches.data ?? []).filter((p) => p.status === 'draft'), [patches.data]);

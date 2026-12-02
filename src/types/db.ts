@@ -572,6 +572,104 @@ export type Database = {
           },
         ]
       }
+      change_proposals: {
+        Row: {
+          after: NonNullable<Json>
+          applied_patch_id: number | null
+          applied_target_id: number | null
+          attributes: NonNullable<Json>
+          before: Json | null
+          character_id: number | null
+          confidence: string
+          created_at: string
+          created_by: string | null
+          decided_at: string | null
+          decided_by: string | null
+          decision_note: string | null
+          fingerprint: string
+          id: number
+          kind: string
+          run_id: number | null
+          sources: NonNullable<Json>
+          status: string
+          target_id: number | null
+          title: string
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          after: NonNullable<Json>
+          applied_patch_id?: number | null
+          applied_target_id?: number | null
+          attributes?: NonNullable<Json>
+          before?: Json | null
+          character_id?: number | null
+          confidence?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          fingerprint: string
+          id?: never
+          kind: string
+          run_id?: number | null
+          sources?: NonNullable<Json>
+          status?: string
+          target_id?: number | null
+          title: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          after?: NonNullable<Json>
+          applied_patch_id?: number | null
+          applied_target_id?: number | null
+          attributes?: NonNullable<Json>
+          before?: Json | null
+          character_id?: number | null
+          confidence?: string
+          created_at?: string
+          created_by?: string | null
+          decided_at?: string | null
+          decided_by?: string | null
+          decision_note?: string | null
+          fingerprint?: string
+          id?: never
+          kind?: string
+          run_id?: number | null
+          sources?: NonNullable<Json>
+          status?: string
+          target_id?: number | null
+          title?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "change_proposals_applied_patch_id_fkey"
+            columns: ["applied_patch_id"]
+            isOneToOne: false
+            referencedRelation: "game_patches"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_proposals_character_id_fkey"
+            columns: ["character_id"]
+            isOneToOne: false
+            referencedRelation: "characters"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "change_proposals_run_id_fkey"
+            columns: ["run_id"]
+            isOneToOne: false
+            referencedRelation: "sync_runs"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       character_buddies: {
         Row: {
           buddy_id: number
@@ -1112,6 +1210,52 @@ export type Database = {
         }
         Relationships: []
       }
+      sync_runs: {
+        Row: {
+          attributes: NonNullable<Json>
+          created_at: string
+          created_by: string | null
+          error: string | null
+          finished_at: string | null
+          id: number
+          started_at: string
+          status: string
+          summary: NonNullable<Json>
+          triggered_by: string | null
+          updated_at: string
+          updated_by: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          attributes?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: never
+          started_at?: string
+          status?: string
+          summary?: NonNullable<Json>
+          triggered_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          attributes?: NonNullable<Json>
+          created_at?: string
+          created_by?: string | null
+          error?: string | null
+          finished_at?: string | null
+          id?: never
+          started_at?: string
+          status?: string
+          summary?: NonNullable<Json>
+          triggered_by?: string | null
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: []
+      }
       team_members: {
         Row: {
           character_id: number | null
@@ -1532,6 +1676,13 @@ export type Database = {
       }
     }
     Functions: {
+      _ensure_armor: { Args: { p_name: string; p_slot: string }; Returns: number }
+      _ensure_skill: { Args: { p_is_set?: boolean; p_name: string }; Returns: number }
+      _ensure_weapon: {
+        Args: { p_default_type: string; p_weapon: Json }
+        Returns: number
+      }
+      apply_proposal: { Args: { p_id: number; p_patch_id: number }; Returns: Json }
       _attach_updated_at: { Args: { tbl: unknown }; Returns: undefined }
       _build_json: { Args: { p_build_id: number }; Returns: Json }
       _check_conflict: {
@@ -1603,6 +1754,10 @@ export type Database = {
       resolve_patch: { Args: { p_patch?: string }; Returns: number }
       revert_change: { Args: { p_log_id: number }; Returns: Json }
       revert_transaction: { Args: { p_tx_id: number }; Returns: Json }
+      reject_proposal: {
+        Args: { p_id: number; p_note?: string }
+        Returns: undefined
+      }
       save_build: { Args: { payload: Json }; Returns: Json }
       save_team: { Args: { payload: Json }; Returns: Json }
       slugify: { Args: { value: string }; Returns: string }

@@ -9,8 +9,12 @@ import type { CharacterListItem, CharacterProfile, GamePatch, PatchChanges, Team
 
 const FIVE_MIN = 5 * 60 * 1000;
 
+// RPC trả jsonb nên kiểu dữ liệu khai báo ở ./types; gọi qua bản không ràng buộc tên hàm.
+type UntypedRpc = (fn: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message: string } | null }>;
+const rpcAny = supabase.rpc.bind(supabase) as unknown as UntypedRpc;
+
 async function rpc<T>(fn: string, args: Record<string, unknown>): Promise<T> {
-  const { data, error } = await supabase.rpc(fn, args);
+  const { data, error } = await rpcAny(fn, args);
   if (error) throw error;
   return data as T;
 }
