@@ -22,7 +22,8 @@ export default {
         'el-light': 'var(--el-light)',
       },
       fontFamily: {
-        display: ['Cinzel', 'serif'],
+        // Alegreya SC: chữ khắc cổ điển, có đủ bộ tiếng Việt (Cinzel không có).
+        display: ['"Alegreya SC"', 'Georgia', 'serif'],
         body: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
       },
       screens: {

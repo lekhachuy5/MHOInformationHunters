@@ -2,18 +2,23 @@
  * Khu quản trị /#/admin – lazy-load, cần đăng nhập + role editor trở lên (SPECS 8).
  * Giai đoạn này: đăng nhập, chặn quyền, Dashboard. Các màn hình còn lại có khung điều hướng sẵn.
  */
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AFTER_LOGIN_KEY, useAuth } from '@/app/AuthProvider';
 import { LangToggle } from '@/components/LangToggle';
+import { ElementCrest } from '@/components/ElementCrest';
+import { EmberField } from '@/components/EmberField';
 import { Skeleton } from '@/components/feedback';
 import { supabase } from '@/lib/supabase';
+import { clearAuthRedirectError, takeAuthRedirectError } from '@/lib/authRedirect';
 import { useLang } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
+import { ProposalsScreen, SyncButton } from './sync';
 
 const SCREENS = [
   { path: '', key: 'dashboard', admin: false },
+  { path: 'proposals', key: 'proposals', admin: false },
   { path: 'characters', key: 'characters', admin: false },
   { path: 'builds', key: 'builds', admin: false },
   { path: 'teams', key: 'teams', admin: false },
@@ -37,13 +42,28 @@ function redirectUrl() {
   return `${window.location.origin}${import.meta.env.BASE_URL}`;
 }
 
+const COOLDOWN = 60; // Supabase chỉ cho gửi lại link sau ~60 giây
+
 function LoginScreen() {
   const { t } = useLang();
   const [email, setEmail] = useState('');
-  const [sent, setSent] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [sentTo, setSentTo] = useState<string | null>(null);
+  const [sending, setSending] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
+  const [error, setError] = useState<string | null>(() => {
+    const e = takeAuthRedirectError();
+    if (!e) return null;
+    return e.code === 'otp_expired' ? t('admin.linkExpired') : e.message;
+  });
+
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const id = window.setTimeout(() => setCooldown((c) => c - 1), 1000);
+    return () => window.clearTimeout(id);
+  }, [cooldown]);
 
   const remember = () => {
+    clearAuthRedirectError();
     try {
       localStorage.setItem(AFTER_LOGIN_KEY, '/admin');
     } catch {
@@ -51,16 +71,24 @@ function LoginScreen() {
     }
   };
 
-  const sendLink = async (e: FormEvent) => {
-    e.preventDefault();
+  const sendLink = async (e?: FormEvent) => {
+    e?.preventDefault();
+    // Chặn gửi trùng: đang gửi hoặc còn trong thời gian chờ thì bỏ qua (mỗi lần gửi làm link cũ mất hiệu lực).
+    if (sending || cooldown > 0 || !email) return;
+    setSending(true);
     setError(null);
     remember();
     const { error: err } = await supabase.auth.signInWithOtp({
       email,
       options: { shouldCreateUser: false, emailRedirectTo: redirectUrl() },
     });
-    if (err) setError(err.message);
-    else setSent(true);
+    setSending(false);
+    if (err) {
+      setError(err.message);
+    } else {
+      setSentTo(email);
+      setCooldown(COOLDOWN);
+    }
   };
 
   const github = async () => {
@@ -69,32 +97,70 @@ function LoginScreen() {
     if (err) setError(err.message);
   };
 
+  const busy = sending || cooldown > 0;
+
   return (
-    <div className="grid min-h-dvh place-items-center px-4">
-      <div className="plate w-full max-w-sm">
-        <div className="plate-inner p-6">
-          <h1 className="section-title">{t('admin.signIn')}</h1>
-          <p className="mt-1 text-sm text-[var(--mute)]">{t('admin.inviteOnly')}</p>
-          {sent ? (
-            <p className="mt-6 text-[var(--ink-soft)]">{t('admin.linkSent', { email })}</p>
+    <div className="relative grid min-h-dvh place-items-center overflow-hidden px-4 py-10">
+      <EmberField element="fire" color="#c9a25a" light="#ffb35c" className="absolute inset-0" />
+      <div
+        className="pointer-events-none absolute inset-0"
+        style={{ background: 'radial-gradient(600px 420px at 50% 35%, rgba(201,162,90,.14), transparent 70%)' }}
+      />
+
+      <div className="relative w-full max-w-[400px]">
+        <div className="mb-[-34px] flex justify-center">
+          <ElementCrest element="all" color="#c9a25a" light="#fff3dc" size={76} />
+        </div>
+        <div className="hud-frame border border-[var(--line)] bg-[color-mix(in_srgb,var(--surface)_92%,transparent)] px-6 pb-6 pt-12 shadow-[0_30px_80px_-20px_rgba(0,0,0,.9)] sm:px-8">
+          <p className="text-center text-[13px] text-[var(--mute)]">{t('admin.welcome')}</p>
+          <h1 className="text-metal mt-1 text-center font-display text-[32px] font-black uppercase leading-tight">
+            {t('admin.signIn')}
+          </h1>
+
+          {sentTo ? (
+            <div className="mt-6 space-y-3 text-center">
+              <p className="text-[var(--ink-soft)]">{t('admin.linkSent', { email: sentTo })}</p>
+              <p className="text-[13px] text-[var(--mute)]">{t('admin.checkMail')}</p>
+              <button type="button" className="btn w-full" disabled={busy} onClick={() => void sendLink()}>
+                {sending ? t('admin.sending') : cooldown > 0 ? t('admin.resendIn', { s: cooldown }) : t('admin.resend')}
+              </button>
+            </div>
           ) : (
             <form className="mt-6 space-y-3" onSubmit={(e) => void sendLink(e)}>
               <label className="block">
-                <span className="label">{t('admin.email')}</span>
+                <span className="text-[13px] font-semibold text-[var(--mute)]">{t('admin.email')}</span>
                 <input
                   type="email"
                   required
+                  autoComplete="email"
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
-                  className="cut cut-sm mt-1 h-11 w-full border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[var(--ink)] focus:border-[var(--brass)] focus:outline-none"
+                  className="cut cut-sm mt-1.5 h-12 w-full border border-[var(--line)] bg-[var(--surface-2)] px-3 text-[var(--ink)] focus:border-[var(--brass)] focus:outline-none"
                 />
               </label>
-              <button type="submit" className="btn btn-primary w-full">{t('admin.sendLink')}</button>
-              <button type="button" className="btn w-full" onClick={() => void github()}>{t('admin.github')}</button>
+              <button type="submit" className="btn btn-primary w-full disabled:cursor-wait disabled:opacity-70" disabled={busy}>
+                {sending ? t('admin.sending') : t('admin.sendLink')}
+              </button>
+              <div className="flex items-center gap-3 py-1 text-[12px] text-[var(--mute)]">
+                <span className="h-px flex-1 bg-[var(--line-soft)]" />
+                <span>{t('admin.or')}</span>
+                <span className="h-px flex-1 bg-[var(--line-soft)]" />
+              </div>
+              <button type="button" className="btn w-full" onClick={() => void github()}>
+                {t('admin.github')}
+              </button>
             </form>
           )}
-          {error && <p className="mt-3 text-sm text-[#ff8a7a]">{error}</p>}
-          <Link to="/" className="mt-6 inline-block text-sm">← {t('app.backHome')}</Link>
+
+          {error && (
+            <p className="cut cut-sm mt-4 border border-[#7a2c22] bg-[#2a1310] px-3 py-2 text-[13px] text-[#ffb3a6]" role="alert">
+              {error}
+            </p>
+          )}
+          <p className="mt-5 text-center text-[12px] text-[var(--mute)]">{t('admin.inviteOnly')}</p>
+        </div>
+        <div className="mt-5 text-center">
+          <Link to="/" className="text-sm">{t('app.backHome')}</Link>
         </div>
       </div>
     </div>
@@ -159,7 +225,8 @@ function AdminShell() {
       <main className="min-w-0 p-4 sm:p-6">
         <Routes>
           <Route index element={<Dashboard />} />
-          {SCREENS.filter((s) => s.path).map((s) => (
+          <Route path="proposals" element={<ProposalsScreen />} />
+          {SCREENS.filter((s) => s.path && s.key !== 'proposals').map((s) => (
             <Route key={s.key} path={s.path} element={<ComingSoon title={t(`admin.${s.key}`)} />} />
           ))}
         </Routes>
@@ -230,6 +297,7 @@ function Dashboard() {
   return (
     <div className="space-y-6">
       <h1 className="section-title">{t('admin.dashboard')}</h1>
+      <SyncButton />
       <div className="grid gap-3 sm:grid-cols-3">
         <Stat label={t('admin.currentPatch')} value={current?.version ?? '–'} />
         <Stat label={t('admin.draftPatch')} value={draft?.version ?? t('admin.noDraft')} />

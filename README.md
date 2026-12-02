@@ -10,30 +10,124 @@ Stack: React 18 + Vite + TypeScript · Tailwind · TanStack Query · Motion · S
 
 ## Chạy lần đầu
 
-Yêu cầu: Node 20+, Docker Desktop, Git.
+Có 2 cách chạy database. Frontend giống nhau ở cả hai.
+
+| | **A. Docker (local)** | **B. Supabase Cloud** |
+|---|---|---|
+| Cần cài | Node 20+, Git, **Docker Desktop** (Windows: bật WSL 2) | Node 20+, Git |
+| Database | Chạy trên máy, `db reset` là sạch lại | Dự án thật trên supabase.com (gói Free) |
+| Test pgTAP (`db:test`) | Có | Không (CI trên GitHub vẫn chạy) |
+| Studio / hộp mail | localhost:54323 / localhost:54324 | Dashboard supabase.com / mail thật |
+| Hợp khi | Phát triển lâu dài, thử nghiệm thoải mái | Không cài được Docker, muốn chạy ngay |
+
+Bước chung cho cả hai:
 
 ```bash
-npm install                      # tạo package-lock.json – nhớ commit file này (CI dùng npm ci)
-npx supabase start               # Postgres + Auth + Studio local (Docker); in ra URL + anon key
-cp .env.example .env.local       # điền VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY
+npm install          # tạo package-lock.json – nhớ commit file này (CI dùng npm ci)
+```
+
+### A. Docker (local)
+
+```bash
+npx supabase start               # Postgres + Auth + Studio (Docker); in ra API URL + anon key
 npx supabase db reset            # chạy migrations 0001–0007 + supabase/seed.sql
-npm run db:types                 # sinh src/types/db.ts từ schema
+npm run db:types                 # sinh src/types/db.ts từ DB local
+```
+
+Tạo `.env.local` (chép từ `.env.example`):
+
+```
+VITE_SUPABASE_URL=http://127.0.0.1:54321
+VITE_SUPABASE_ANON_KEY=<anon key do `supabase start` in ra>
+```
+
+```bash
 npm run dev                      # http://localhost:5173/MHOInformationHunters/
+npm run db:test                  # pgTAP – RLS + audit
 ```
 
-- Studio: http://localhost:54323 · Email local (Inbucket): http://localhost:54324
-- Kiểm thử DB: `npm run db:test` (pgTAP – RLS + audit)
+- Studio: http://localhost:54323 · Mail local (magic link): http://localhost:54324
+- Dừng: `npm run db:stop`. Làm sạch dữ liệu: `npm run db:reset`.
 
-### Tạo admin đầu tiên (local)
+### B. Supabase Cloud (không cần Docker)
 
-Đăng ký công khai bị tắt (chỉ mời). Tạo user trong Studio → *Authentication → Add user* (hoặc *Invite*), rồi chạy trong SQL editor:
+1. Tạo dự án trên [supabase.com](https://supabase.com) (region Singapore), ghi nhớ **mật khẩu database**.
+2. Liên kết và đẩy schema + dữ liệu mẫu:
 
-```sql
-UPDATE profiles SET role = 'admin'
-WHERE id = (SELECT id FROM auth.users WHERE email = 'ban@example.com');
+   ```bash
+   npx supabase login
+   npx supabase link --project-ref <project-ref>     # ref nằm trong URL dashboard
+   npx supabase db push --include-seed               # migrations + supabase/seed.sql
+   npm run db:types:linked                           # sinh src/types/db.ts từ dự án cloud
+   ```
+
+3. Tạo `.env.local`:
+
+   ```
+   VITE_SUPABASE_URL=https://<project-ref>.supabase.co
+   VITE_SUPABASE_ANON_KEY=<Project Settings → API → anon public>
+   ```
+
+4. `npm run dev` → http://localhost:5173/MHOInformationHunters/
+
+Lưu ý với cloud:
+- **Không dùng** `db reset`, `db:start`, `db:test`, `db:types` (các lệnh này cần Docker). Riêng `npx supabase db reset --linked` sẽ **xoá sạch DB cloud** – đừng chạy.
+- Thêm migration mới: `npm run db:new <tên>` → viết SQL → `npm run db:push` → `npm run db:types:linked`.
+- Seed lại sau này (nếu cần): đặt `SUPABASE_DB_URL` trong `.env.local` = chuỗi kết nối *Session pooler* (Dashboard → **Connect**), rồi `npm run db:seed`.
+- PowerShell 5: nếu tự chạy `supabase gen types ... > src/types/db.ts` mà Vite báo lỗi đọc file, dùng `| Out-File -Encoding utf8 src/types/db.ts`.
+
+### Cấu hình Auth (cả hai cách)
+
+Đăng ký công khai bị tắt – chỉ mời. Với **cloud**, vào Dashboard:
+- Authentication → Sign In / Providers: tắt *Allow new users to sign up*; bật Email (và GitHub nếu dùng).
+- Authentication → URL Configuration: Site URL `http://localhost:5173/MHOInformationHunters/`; Redirect URLs thêm `http://localhost:5173/MHOInformationHunters/` và `https://<user>.github.io/MHOInformationHunters/`.
+
+(Docker local đã cấu hình sẵn trong `supabase/config.toml`.)
+
+### Tạo admin đầu tiên
+
+1. Tạo user: Studio (A) hoặc Dashboard (B) → *Authentication → Users → Add user / Invite user*.
+2. SQL Editor:
+
+   ```sql
+   UPDATE profiles SET role = 'admin'
+   WHERE id = (SELECT id FROM auth.users WHERE email = 'ban@example.com');
+   ```
+
+3. Mở `/#/admin`, nhập email để nhận magic link (A: xem ở localhost:54324; B: hộp mail thật – mail mặc định của Supabase giới hạn vài email/giờ).
+
+---
+
+## Nút "Kiểm tra cập nhật" (AI đề xuất dữ liệu mới)
+
+Admin → Dashboard (hoặc *Đề xuất cập nhật*) có nút **Kiểm tra cập nhật**. Khi bấm:
+
+1. Edge Function `sync-sources` đọc các nguồn được bật (`sources.attributes.sync = true`: bảng tier + trang build theo vũ khí của GameWith, tier AxeeTech).
+2. Claude API trích tier và build thành dữ liệu có cấu trúc, so với patch hiện tại.
+3. Chỉ tạo **đề xuất** khi có khác biệt, theo quy tắc:
+   - Tier: chỉ lấy từ nguồn `primary`.
+   - Build: chỉ cho nhân vật tier A trở lên; nguồn `primary` hoặc ≥ 2 nguồn trùng nhau → *Đã xác nhận*, còn lại → *Suy luận*.
+   - Đề xuất đã từng tạo (kể cả đã bỏ) không bị tạo lại.
+4. Bạn duyệt từng đề xuất trong *Đề xuất cập nhật* → ghi vào **patch nháp** (có lịch sử, hoàn tác được) → **Publish** khi sẵn sàng.
+
+AI không bao giờ tự sửa dữ liệu trên site. Nút có thời gian chờ 10 phút giữa hai lần bấm.
+
+### Cài đặt (một lần)
+
+```bash
+npm run db:push                                         # migration 0008 (Cloud) – Docker: npx supabase db reset
+npm run db:types:linked                                 # cập nhật src/types/db.ts
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # khoá API từ console.anthropic.com
+npx supabase functions deploy sync-sources --use-api    # --use-api: không cần Docker
 ```
 
-Đăng nhập ở `/#/admin` bằng magic link (xem mail trong Inbucket).
+Tuỳ chọn: `npx supabase secrets set ANTHROPIC_MODEL=...` (mặc định `claude-sonnet-5-5`), `SYNC_COOLDOWN_MINUTES=10`.
+
+Chạy local với Docker: tạo `supabase/functions/.env` chứa `ANTHROPIC_API_KEY=...` rồi `npx supabase functions serve`.
+
+Thêm / tắt nguồn: sửa cột `attributes` của bảng `sources` trong Dashboard (`{"sync": true, "kind": "builds", "trust": "primary", "weapon": "ls"}`).
+
+> Một số trang hướng dẫn có điều khoản hạn chế việc tự động đọc nội dung – hãy kiểm tra điều khoản nguồn trước khi dùng. AI chỉ trích dữ liệu (tên skill, level, món giáp) và tự viết lại phần mô tả.
 
 ---
 
@@ -42,12 +136,14 @@ WHERE id = (SELECT id FROM auth.users WHERE email = 'ban@example.com');
 | Lệnh | Việc |
 |---|---|
 | `dev`, `build`, `preview`, `typecheck` | Vite / TypeScript |
-| `db:start`, `db:stop`, `db:reset` | Supabase local |
+| `db:start`, `db:stop`, `db:reset` | Supabase local (Docker) |
 | `db:new <tên>` | Tạo migration mới |
+| `db:push` | Đẩy migrations lên dự án cloud đã `link` |
 | `db:seed:sql` | Sinh `supabase/seed.sql` từ `seed-data.json` |
 | `db:seed` | Sinh + chạy seed lên `SUPABASE_DB_URL` (mặc định DB local) |
-| `db:types` | Sinh `src/types/db.ts` |
-| `db:test`, `db:lint` | pgTAP, lint SQL |
+| `db:types` | Sinh `src/types/db.ts` từ DB local (Docker) |
+| `db:types:linked` | Sinh `src/types/db.ts` từ dự án cloud |
+| `db:test`, `db:lint` | pgTAP, lint SQL (Docker) |
 | `images` | `assets-src/` → `public/images/*.webp` + `manifest.json` |
 | `images:todo` | Ghi lại `IMAGES-TODO.md` (ảnh còn thiếu) |
 
@@ -59,7 +155,8 @@ WHERE id = (SELECT id FROM auth.users WHERE email = 'ban@example.com');
 supabase/
   config.toml
   migrations/        0001 types · 0002 lookups · 0003 core · 0004 library/builds/teams
-                     0005 audit · 0006 RLS · 0007 RPC
+                     0005 audit · 0006 RLS · 0007 RPC · 0008 đề xuất cập nhật
+  functions/         sync-sources (Edge Function – nút Kiểm tra cập nhật)
   tests/             rls.test.sql, audit.test.sql (pgTAP)
   seed.sql           sinh tự động – không sửa tay
 scripts/             seed.ts, build-images.ts, images-todo.ts
@@ -86,6 +183,7 @@ seed-data.json       dữ liệu nghiên cứu ban đầu (chỉ dùng để see
 | Lỗi xung đột | "Đã có người sửa…" | SQLSTATE `PT409` → HTTP 409, `details` là JSON `{updated_at, updated_by}` | PostgREST tự đổi mã |
 | Lý do thay đổi | header `x-change-reason` | header (URL-encode, DB tự giải mã) **hoặc** khóa `reason` trong payload `save_build`/`save_team` | Header HTTP chỉ nhận ASCII; dự phòng nếu CORS chặn header |
 | `patch_changes` | tóm tắt từ audit | so sánh dữ liệu gắn patch với patch published liền trước | Người xem không đọc được audit; kết quả ổn định hơn |
+| Font tiêu đề | Cinzel | Alegreya SC | Cinzel không có dấu tiếng Việt (chữ có dấu bị lấy từ font khác) |
 | Đường dẫn Pages | `/mho-wiki/` | `/MHOInformationHunters/` | Tên repo mới |
 | Repo backup | `mho-wiki-backup` | `MHOInformationHunters-backup` | Tên repo mới |
 
@@ -97,12 +195,11 @@ Visage "Kushala Daora's Tempest" được tạo trong thư viện với ghi chú
 
 Làm theo DOCUMENTATION mục 4.4, thay `mho-wiki` bằng `MHOInformationHunters`:
 
-1. Tạo dự án Supabase (Singapore). Auth: tắt đăng ký; bật Email + GitHub; Redirect URLs `https://<user>.github.io/MHOInformationHunters/` và `http://localhost:5173/MHOInformationHunters/`.
-2. `npx supabase link --project-ref <ref>` → `npx supabase db push`.
-3. Seed một lần: `SUPABASE_DB_URL=<connection string> npm run db:seed`.
-4. GitHub → Settings: Pages = GitHub Actions; Variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_DB_URL`, `BACKUP_REPO_TOKEN`.
-5. Tạo repo private `MHOInformationHunters-backup`.
-6. Push `main`.
+1. **Dự án Supabase:** nếu đã làm cách **B** thì dự án cloud đó chính là production – chỉ cần thêm Redirect URL `https://<user>.github.io/MHOInformationHunters/`. Nếu dùng cách **A**, làm các bước của cách B cho một dự án mới.
+2. Chuyển 4 file trong `_move-to-.github-workflows/` vào `.github/workflows/`, push repo lên GitHub (tên `MHOInformationHunters`).
+3. GitHub → Settings: Pages = GitHub Actions; Variables `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`; Secrets `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `SUPABASE_DB_PASSWORD`, `SUPABASE_DB_URL`, `BACKUP_REPO_TOKEN`.
+4. Tạo repo private `MHOInformationHunters-backup`.
+5. Push `main` → workflow tự migrate (nếu có migration mới) + deploy.
 
 ---
 
@@ -112,7 +209,7 @@ Làm theo DOCUMENTATION mục 4.4, thay `mho-wiki` bằng `MHOInformationHunters
 - [x] 2 – Audit, RLS, RPC (fork/publish/save/revert); test pgTAP
 - [x] 3 – UI kit Guild × HUD; trang chủ; trang nhân vật 5 tab
 - [x] 4 – i18n VI/EN, chọn patch, trang thay đổi patch
-- [~] 5 – Auth + khung admin + Dashboard (chưa có form Nhân vật / Build editor)
+- [~] 5 – Auth + khung admin + Dashboard + **Kiểm tra cập nhật / duyệt đề xuất** (chưa có form Nhân vật / Build editor)
 - [ ] 6 – Admin: Team, Thư viện, Danh mục, Patch, Lịch sử + hoàn tác, Người dùng
 - [~] 7 – Workflows đã viết; chưa chạy trên production
 - [ ] 8 – Ảnh, dịch `en`, âm thanh UI

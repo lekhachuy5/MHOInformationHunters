@@ -1,3 +1,4 @@
+import { useId } from 'react';
 import { cn } from '@/lib/cn';
 
 /** Biểu tượng hệ dạng huy hiệu lục giác – dùng làm fallback khi chưa có ảnh. */
@@ -24,7 +25,8 @@ interface Props {
 export function ElementCrest({ element, color = 'var(--el)', light = 'var(--el-light)', size = 48, className, label }: Props) {
   const d = GLYPHS[element] ?? GLYPHS.all!;
   const stroke = STROKE_ONLY.has(element);
-  const gid = `crest-${element}`;
+  // id gradient phải duy nhất: trùng id thì trình duyệt có thể lấy gradient nằm trong phần tử bị ẩn → hình trống.
+  const gid = `crest-${element}-${useId().replace(/:/g, '')}`;
   return (
     <svg
       viewBox="0 0 64 64"

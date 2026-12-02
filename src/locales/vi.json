@@ -33,11 +33,14 @@
     "lastUpdated": "Cập nhật lần cuối {{date}} · patch {{patch}}"
   },
   "home": {
-    "heroTitle": "Meta hiện tại",
-    "heroSub": "Bảng xếp hạng Adventurer theo tier, lọc theo hệ, class và độ hiếm.",
+    "heroTitle": "Bảng xếp hạng Adventurer",
+    "heroSub": "Build, đội hình, trang bị và visage cho từng Adventurer, cập nhật theo patch. Chọn một nhân vật để xem chi tiết.",
     "all": "Tất cả",
     "count": "{{count}} Adventurer",
-    "empty": "Không có Adventurer nào khớp bộ lọc."
+    "empty": "Không có Adventurer nào khớp bộ lọc.",
+    "topTier": "Đầu bảng meta",
+    "patchNotes": "Thay đổi patch {{version}}",
+    "clearFilters": "Bỏ lọc"
   },
   "filters": {
     "element": "Hệ",
@@ -138,6 +141,68 @@
     "recentChanges": "Thay đổi gần đây",
     "warnings": "Cảnh báo dữ liệu",
     "missingEn": "{{count}} nhân vật thiếu bản tiếng Anh",
-    "role": "Quyền"
+    "role": "Quyền",
+    "linkExpired": "Link đăng nhập đã hết hạn hoặc đã được dùng. Gửi link mới và chỉ bấm vào email mới nhất (mỗi lần gửi làm link cũ mất hiệu lực). Mở link trong cùng trình duyệt đã bấm gửi.",
+    "sending": "Đang gửi…",
+    "resendIn": "Gửi lại sau {{s}} giây",
+    "resend": "Gửi lại link",
+    "checkMail": "Mở email mới nhất trong hộp thư và bấm link đăng nhập.",
+    "welcome": "Khu quản trị wiki",
+    "or": "hoặc",
+    "proposals": "Đề xuất cập nhật"
+  },
+  "sync": {
+    "title": "Kiểm tra cập nhật",
+    "hint": "AI đọc bảng tier và trang build ở các nguồn, so với dữ liệu hiện tại rồi tạo đề xuất. Không có gì thay đổi trên web cho tới khi bạn duyệt.",
+    "button": "Kiểm tra cập nhật",
+    "running": "Đang kiểm tra…",
+    "inProgress": "Đang kiểm tra (bắt đầu {{time}}). Thường mất 1–2 phút.",
+    "failed": "Lần kiểm tra lỗi: {{error}}",
+    "doneAt": "Kiểm tra lúc {{time}}:",
+    "newProposals": "{{count}} đề xuất mới",
+    "review": "Xem và duyệt",
+    "versions": "Phiên bản game theo nguồn: {{versions}}",
+    "sourcesFailed": "{{count}} nguồn không đọc được",
+    "reviewHint": "Duyệt để ghi thay đổi vào patch nháp; site công khai chỉ đổi khi bạn publish patch.",
+    "status": {
+      "pending": "Chờ duyệt",
+      "approved": "Đã duyệt",
+      "rejected": "Đã bỏ"
+    },
+    "empty": {
+      "pending": "Không có đề xuất nào chờ duyệt. Bấm \"Kiểm tra cập nhật\" khi game có bản mới.",
+      "approved": "Chưa duyệt đề xuất nào.",
+      "rejected": "Chưa bỏ đề xuất nào."
+    },
+    "writeTo": "Ghi vào",
+    "previewHint": "Xem trước: chọn patch này ở ô Patch trên site.",
+    "publish": "Publish {{version}}",
+    "publishConfirm": "Publish patch {{version}}? Site công khai sẽ chuyển sang patch này.",
+    "noDraftAdmin": "Chưa có patch nháp. Tạo patch nháp để nhận thay đổi:",
+    "createDraft": "Tạo patch nháp",
+    "noDraftEditor": "Chưa có patch nháp – nhờ admin tạo trước khi duyệt.",
+    "versionFormat": "Phiên bản dạng 1.1.0",
+    "needDraft": "Cần patch nháp để duyệt",
+    "approve": "Duyệt",
+    "reject": "Bỏ",
+    "current": "Hiện tại",
+    "proposed": "Đề xuất",
+    "kind": {
+      "tier": "Tier",
+      "build_new": "Build mới",
+      "build_update": "Cập nhật build",
+      "note": "Ghi chú"
+    },
+    "confidence": {
+      "confirmed": "Đã xác nhận",
+      "inferred": "Suy luận"
+    },
+    "slot": {
+      "head": "Đầu",
+      "chest": "Thân",
+      "arms": "Tay",
+      "waist": "Eo",
+      "legs": "Chân"
+    }
   }
 }

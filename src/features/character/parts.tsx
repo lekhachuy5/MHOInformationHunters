@@ -25,7 +25,7 @@ export function CharacterRail({ active }: { active: string }) {
       aria-label="Adventurers"
       className="sticky top-16 z-30 -mx-4 border-b border-[var(--line)] bg-[var(--bar)] px-4 lg:top-20 lg:mx-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0"
     >
-      <ul className="flex gap-1.5 overflow-x-auto py-2 lg:flex-col lg:overflow-visible lg:py-0">
+      <ul className="scroll-thin flex gap-1.5 overflow-x-auto py-2 lg:flex-col lg:overflow-visible lg:py-0">
         {isLoading &&
           Array.from({ length: 8 }, (_, i) => (
             <li key={i}>
@@ -64,20 +64,29 @@ export function HeroBanner({ profile }: { profile: CharacterProfile }) {
   const reduce = useReducedMotion();
   const c = profile.character;
   const portrait = useImage('characters', c.slug, 'portrait');
-  const letters = c.name.split('');
+  const words = c.name.split(' ');
+  const offsets = words.map((_, w) => words.slice(0, w).join('').length);
 
   const lastChange = profile.last_change
     ? new Date(profile.last_change.at).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')
     : null;
 
   return (
-    <section className="plate cut-lg relative">
+    <section className="hud-frame">
+      <div className="plate cut-lg relative">
       <div className="plate-inner cut-lg relative overflow-hidden">
         <EmberField element={c.element.slug} color={c.element.color} light={c.element.color_light} className="absolute inset-0" />
         <div
           className="pointer-events-none absolute inset-0"
-          style={{ background: 'radial-gradient(ellipse at 80% 40%, color-mix(in srgb, var(--el) 35%, transparent), transparent 65%)' }}
+          style={{
+            background:
+              'radial-gradient(ellipse at 82% 45%, color-mix(in srgb, var(--el) 45%, transparent), transparent 62%), linear-gradient(100deg, #0d0a08 30%, transparent 75%)',
+          }}
         />
+        {/* Huy hiệu hệ cỡ lớn làm nền */}
+        <div className="pointer-events-none absolute -right-16 -top-10 opacity-[0.07] lg:hidden">
+          <ElementCrest element={c.element.slug} size={320} />
+        </div>
         <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_auto]">
           <div className="min-w-0">
             <div className="flex items-center gap-3">
@@ -88,28 +97,39 @@ export function HeroBanner({ profile }: { profile: CharacterProfile }) {
               >
                 <TierBadge tier={profile.tier?.slug} color={profile.tier?.color} size="lg" />
               </motion.div>
-              <div className="flex flex-col gap-1">
+              <div className="flex flex-col items-start gap-1">
                 <RarityBadge rarity={c.rarity} />
                 {c.is_protagonist && <span className="label">Protagonist</span>}
               </div>
             </div>
 
             <h1
-              className="mt-4 font-display text-[44px] font-black uppercase leading-none text-[var(--ink-strong)] sm:text-[64px] lg:text-[76px]"
-              style={{ textShadow: '0 4px 30px color-mix(in srgb, var(--el) 60%, transparent)' }}
+              className={cn(
+                'mt-4 font-display font-black uppercase leading-[0.95] text-[var(--ink-strong)]',
+                c.name.length > 12 ? 'text-[36px] sm:text-[52px] lg:text-[60px]' : 'text-[44px] sm:text-[64px] lg:text-[76px]',
+              )}
+              style={{ textShadow: '0 2px 0 rgba(0,0,0,.7), 0 0 40px color-mix(in srgb, var(--el) 70%, transparent)' }}
               aria-label={c.name}
             >
-              {letters.map((ch, i) => (
-                <motion.span
-                  key={`${c.slug}-${i}`}
-                  aria-hidden
-                  className="inline-block"
-                  initial={reduce ? false : { opacity: 0, y: 18 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: reduce ? 0 : i * 0.06, duration: 0.35 }}
-                >
-                  {ch === ' ' ? ' ' : ch}
-                </motion.span>
+              {/* Mỗi từ là một khối không ngắt dòng → chỉ xuống dòng giữa các từ */}
+              {words.map((word, w) => (
+                <span key={`${c.slug}-${w}`} aria-hidden className="inline-block whitespace-nowrap">
+                  {word.split('').map((ch, i) => {
+                    const n = offsets[w]! + i;
+                    return (
+                      <motion.span
+                        key={i}
+                        className="inline-block"
+                        initial={reduce ? false : { opacity: 0, y: 18 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: reduce ? 0 : n * 0.06, duration: 0.35 }}
+                      >
+                        {ch}
+                      </motion.span>
+                    );
+                  })}
+                  {w < words.length - 1 && '\u00a0'}
+                </span>
               ))}
             </h1>
 
@@ -147,6 +167,7 @@ export function HeroBanner({ profile }: { profile: CharacterProfile }) {
             </div>
           </div>
         </div>
+      </div>
       </div>
     </section>
   );
@@ -212,7 +233,7 @@ export function BuildSwitcher({ builds, active, onChange }: {
   const { t, tt } = useLang();
   if (builds.length <= 1) return null;
   return (
-    <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label={t('tabs.build')}>
+    <div className="scroll-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label={t('tabs.build')}>
       {builds.map((b, i) => (
         <button
           key={b.id}

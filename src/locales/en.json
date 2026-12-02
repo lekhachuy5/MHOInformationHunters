@@ -33,11 +33,14 @@
     "lastUpdated": "Last updated {{date}} · patch {{patch}}"
   },
   "home": {
-    "heroTitle": "Current meta",
-    "heroSub": "Adventurer tier list – filter by element, class and rarity.",
+    "heroTitle": "Adventurer rankings",
+    "heroSub": "Builds, teams, gear and visages for every Adventurer, updated each patch. Pick one to see the details.",
     "all": "All",
     "count": "{{count}} Adventurers",
-    "empty": "No Adventurer matches these filters."
+    "empty": "No Adventurer matches these filters.",
+    "topTier": "Top of the meta",
+    "patchNotes": "Patch {{version}} changes",
+    "clearFilters": "Clear filters"
   },
   "filters": {
     "element": "Element",
@@ -138,6 +141,68 @@
     "recentChanges": "Recent changes",
     "warnings": "Data warnings",
     "missingEn": "{{count}} characters missing English text",
-    "role": "Role"
+    "role": "Role",
+    "linkExpired": "The sign-in link has expired or was already used. Send a new link and open only the newest email (each request invalidates older links). Open it in the same browser you requested it from.",
+    "sending": "Sending…",
+    "resendIn": "Resend in {{s}}s",
+    "resend": "Resend link",
+    "checkMail": "Open the newest email in your inbox and click the sign-in link.",
+    "welcome": "Wiki admin area",
+    "or": "or",
+    "proposals": "Update proposals"
+  },
+  "sync": {
+    "title": "Check for updates",
+    "hint": "AI reads the tier list and build pages from the sources, compares them with current data and creates proposals. Nothing changes on the site until you approve.",
+    "button": "Check for updates",
+    "running": "Checking…",
+    "inProgress": "Checking (started {{time}}). Usually takes 1–2 minutes.",
+    "failed": "Last check failed: {{error}}",
+    "doneAt": "Checked at {{time}}:",
+    "newProposals": "{{count}} new proposals",
+    "review": "Review",
+    "versions": "Game version per sources: {{versions}}",
+    "sourcesFailed": "{{count}} sources could not be read",
+    "reviewHint": "Approving writes into the draft patch; the public site only changes when you publish the patch.",
+    "status": {
+      "pending": "Pending",
+      "approved": "Approved",
+      "rejected": "Rejected"
+    },
+    "empty": {
+      "pending": "Nothing to review. Click \"Check for updates\" when the game gets a new patch.",
+      "approved": "No approved proposals yet.",
+      "rejected": "No rejected proposals yet."
+    },
+    "writeTo": "Write to",
+    "previewHint": "Preview: pick this patch in the site Patch selector.",
+    "publish": "Publish {{version}}",
+    "publishConfirm": "Publish patch {{version}}? The public site will switch to it.",
+    "noDraftAdmin": "No draft patch yet. Create one to receive changes:",
+    "createDraft": "Create draft patch",
+    "noDraftEditor": "No draft patch – ask an admin to create one before approving.",
+    "versionFormat": "Version like 1.1.0",
+    "needDraft": "A draft patch is needed to approve",
+    "approve": "Approve",
+    "reject": "Reject",
+    "current": "Current",
+    "proposed": "Proposed",
+    "kind": {
+      "tier": "Tier",
+      "build_new": "New build",
+      "build_update": "Build update",
+      "note": "Note"
+    },
+    "confidence": {
+      "confirmed": "Confirmed",
+      "inferred": "Inferred"
+    },
+    "slot": {
+      "head": "Head",
+      "chest": "Chest",
+      "arms": "Arms",
+      "waist": "Waist",
+      "legs": "Legs"
+    }
   }
 }

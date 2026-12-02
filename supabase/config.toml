@@ -24,7 +24,8 @@ sql_paths = ["./seed.sql"]
 enabled = true
 port = 54323
 
-[inbucket]
+# Email local (Mailpit/Inbucket) – xem mail magic link ở http://localhost:54324
+[local_smtp]
 enabled = true
 port = 54324
 
@@ -48,3 +49,7 @@ double_confirm_changes = true
 enabled = false
 client_id = "env(SUPABASE_AUTH_GITHUB_CLIENT_ID)"
 secret = "env(SUPABASE_AUTH_GITHUB_SECRET)"
+
+# Edge Function cho nút "Kiểm tra cập nhật" (chỉ người đã đăng nhập gọi được; quyền editor kiểm trong code)
+[functions.sync-sources]
+verify_jwt = true

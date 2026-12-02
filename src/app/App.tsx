@@ -1,4 +1,4 @@
-import { lazy, Suspense } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import { HashRouter, Link, Outlet, Route, Routes, useLocation } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { motion } from 'motion/react';
@@ -56,6 +56,10 @@ function PublicLayout() {
   const location = useLocation();
   // Đổi trang: fade + trượt 8px, 280ms (SPECS 9.5). Đổi tab trong cùng nhân vật không chạy lại.
   const pageKey = location.pathname.split('/').slice(0, 3).join('/');
+  // Sang trang/nhân vật khác thì cuộn lên đầu (đổi tab trong cùng nhân vật thì giữ vị trí).
+  useEffect(() => {
+    window.scrollTo({ top: 0 });
+  }, [pageKey]);
   return (
     <div className="flex min-h-dvh flex-col">
       <TopBar />
