@@ -9,10 +9,15 @@ export default {
         bg: 'var(--bg)',
         surface: 'var(--surface)',
         'surface-2': 'var(--surface-2)',
+        'surface-3': 'var(--surface-3)',
         bar: 'var(--bar)',
         line: 'var(--line)',
         'line-soft': 'var(--line-soft)',
         brass: 'var(--brass)',
+        accent: 'var(--accent)',
+        'accent-light': 'var(--accent-light)',
+        'accent-ink': 'var(--accent-ink)',
+        'brass-deep': 'var(--brass-deep)',
         'brass-light': 'var(--brass-light)',
         ink: 'var(--ink)',
         'ink-strong': 'var(--ink-strong)',
@@ -22,8 +27,8 @@ export default {
         'el-light': 'var(--el-light)',
       },
       fontFamily: {
-        // Alegreya SC: chữ khắc cổ điển, có đủ bộ tiếng Việt (Cinzel không có).
-        display: ['"Alegreya SC"', 'Georgia', 'serif'],
+        // Barlow Condensed: tiêu đề condensed in hoa kiểu game store, có đủ bộ tiếng Việt.
+        display: ['"Barlow Condensed"', '"Arial Narrow"', 'system-ui', 'sans-serif'],
         body: ['"Be Vietnam Pro"', 'system-ui', 'sans-serif'],
       },
       screens: {

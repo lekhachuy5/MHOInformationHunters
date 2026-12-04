@@ -2,23 +2,36 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Guild × HUD – design tokens (SPECS 9.1) */
+/*
+ * Design tokens – bản 3 "Game store"
+ * Nền tím than đậm, nhấn vàng, tiêu đề condensed in hoa, khối vát chéo.
+ * Giữ tên biến cũ (--brass, --brass-light) làm bí danh cho màu nhấn để code cũ vẫn chạy.
+ */
 :root {
-  --bg: #0d0b0a;
-  --surface: #17130f;
-  --surface-2: #201a14;
-  --bar: #14110e;
-  --line: #3a2f22;
-  --line-soft: #2c241a;
-  --brass: #c9a25a;
-  --brass-light: #e8c77a;
-  --ink: #f3e7cf;
-  --ink-strong: #fff3dc;
-  --ink-soft: #dccfb8;
-  --mute: #a8987f;
+  --bg: #130e24;
+  --bg-2: #181130;
+  --surface: #1d1638;
+  --surface-2: #261d48;
+  --surface-3: #30265a;
+  --bar: #120c22;
+  --line: #3a2f66;
+  --line-soft: #2a2150;
+  --accent: #ffc629;
+  --accent-light: #ffd966;
+  --accent-ink: #1c1300;
+  --brass: var(--accent);
+  --brass-light: var(--accent-light);
+  --brass-deep: #b88a00;
+  --ink: #f4f1ff;
+  --ink-strong: #ffffff;
+  --ink-soft: #c9c1e6;
+  --mute: #8e85b3;
+  --good: #7ee0a0;
+  --bad: #ff7d8e;
   /* Màu hệ – ghi đè theo nhân vật/team (bảng elements) */
   --el: #8a7a62;
   --el-light: #e8c77a;
+  --metal: linear-gradient(180deg, var(--accent-light), var(--accent));
   color-scheme: dark;
 }
 
@@ -31,144 +44,200 @@
   body {
     @apply font-body antialiased;
     min-height: 100dvh;
-    /* Sắt rèn: vân hạt + quầng sáng màu hệ phía trên */
+    font-size: 15px;
+    line-height: 1.6;
     background:
-      radial-gradient(1200px 600px at 70% -10%, color-mix(in srgb, var(--el) 14%, transparent), transparent 70%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 .9 0 0 0 0 .7 0 0 0 .05 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),
-      var(--bg);
+      radial-gradient(1200px 700px at 50% -10%, rgba(120, 80, 220, 0.18), transparent 70%),
+      linear-gradient(180deg, var(--bg-2), var(--bg) 600px);
+    background-color: var(--bg);
     overflow-x: hidden;
   }
-  h1, h2, h3 {
+  h1, h2, h3, h4 {
     @apply font-display;
-    letter-spacing: 0.035em;
+    font-weight: 800;
+    text-transform: uppercase;
+    letter-spacing: 0.005em;
+    line-height: 0.95;
+    text-wrap: balance;
+  }
+  p {
+    text-wrap: pretty;
   }
   a {
-    color: var(--brass-light);
+    color: var(--accent);
+    text-underline-offset: 3px;
+  }
+  a:hover {
+    color: var(--accent-light);
   }
   :focus-visible {
-    outline: 2px solid var(--brass-light);
+    outline: 2px solid var(--accent);
     outline-offset: 2px;
   }
   ::selection {
-    background: color-mix(in srgb, var(--brass) 45%, transparent);
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  input[type='search']::-webkit-search-cancel-button {
+    -webkit-appearance: none;
   }
 }
 
 @layer components {
-  /* Cắt góc (SPECS 9.3) – N mặc định 10px, đổi qua --cut */
-  .cut {
-    --cut: 10px;
-    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
-  }
-  .cut-sm { --cut: 6px; }
-  .cut-lg { --cut: 14px; }
-
-  /* Thẻ có viền đồng: lớp ngoài là viền, lớp trong là nền */
+  /* Thẻ phẳng: nền tím, viền mảnh. (Tên .plate giữ lại cho code cũ.) */
   .plate {
-    @apply cut relative;
-    background: linear-gradient(160deg, var(--line), var(--line-soft));
-    padding: 1px;
+    position: relative;
+    background: var(--surface);
+    box-shadow: inset 0 0 0 1px var(--line-soft);
   }
   .plate > .plate-inner {
-    @apply cut;
-    background: linear-gradient(180deg, var(--surface), color-mix(in srgb, var(--surface) 85%, black));
     height: 100%;
+  }
+  /* Thẻ chính của một vùng: mép trên màu hệ */
+  .plate-el {
+    background: linear-gradient(180deg, color-mix(in srgb, var(--el) 14%, var(--surface)), var(--surface) 140px);
+    box-shadow: inset 0 0 0 1px var(--line-soft), inset 0 3px 0 var(--el-light);
+  }
+
+  /* Khối vát chéo (hình bình hành) – dấu hiệu chính của bộ giao diện */
+  .skew-box {
+    --skew: 28px;
+    clip-path: polygon(var(--skew) 0, 100% 0, calc(100% - var(--skew)) 100%, 0 100%);
+  }
+  .skew-sm {
+    --skew: 8px;
   }
 
   .hex {
     clip-path: polygon(50% 0, 100% 25%, 100% 75%, 50% 100%, 0 75%, 0 25%);
   }
-
-  .section-title {
-    @apply font-display text-2xl font-bold uppercase;
-    color: var(--brass-light);
-    letter-spacing: 0.04em;
+  .diamond {
+    clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
   }
 
+  /* Tiêu đề mục: condensed in hoa, gạch vàng phía trước */
+  .section-title {
+    @apply font-display text-[28px] font-extrabold uppercase leading-none;
+    color: var(--ink-strong);
+  }
+
+  /* Nhãn nhỏ in hoa giãn chữ – theo concept */
   .label {
-    @apply text-[11px] font-semibold uppercase tracking-[0.14em];
+    @apply text-[11px] font-semibold uppercase leading-tight tracking-[0.12em];
     color: var(--mute);
   }
 
   .chip {
-    @apply cut cut-sm inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold;
-    background: var(--surface-2);
+    @apply inline-flex items-center gap-1 px-2 py-0.5 text-xs font-semibold leading-5;
+    background: var(--surface-3);
     color: var(--ink-soft);
   }
 
+  /* Nhãn vàng (tag) – như "Tier SS" trên hero */
+  .tag {
+    @apply inline-flex h-6 items-center gap-1 px-2.5 text-[11px] font-extrabold uppercase tracking-[0.1em];
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+  .tag-outline {
+    @apply inline-flex h-6 items-center gap-1 px-2.5 text-[11px] font-bold uppercase tracking-[0.1em];
+    color: var(--ink-strong);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
+  }
+
+  /* Nút viền trắng, chữ in hoa nhỏ – hover chuyển vàng */
   .btn {
-    @apply cut cut-sm inline-flex min-h-[44px] items-center justify-center gap-2 px-4 text-sm font-semibold transition-colors;
-    background: var(--surface-2);
-    color: var(--ink);
-    border: 1px solid var(--line);
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 px-5 text-[12px] font-bold uppercase tracking-[0.12em] no-underline;
+    color: var(--ink-strong);
+    background: rgba(255, 255, 255, 0.02);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.4);
+    transition: color 0.15s, background-color 0.15s, box-shadow 0.15s;
   }
   .btn:hover {
-    border-color: var(--brass);
-    color: var(--ink-strong);
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
   }
   .btn:disabled {
     cursor: not-allowed;
-    opacity: 0.6;
+    opacity: 0.55;
   }
   .btn-primary {
-    background: linear-gradient(180deg, var(--brass-light), var(--brass));
-    color: #1a1208;
-    border-color: var(--brass-light);
+    color: var(--accent-ink);
+    background: var(--accent);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+  .btn-primary:hover {
+    background: var(--accent-light);
+  }
+
+  /* Ô nhập liệu dùng chung (search, select) */
+  .field {
+    @apply h-11 w-full text-sm;
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--ink);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow 0.15s, background-color 0.15s;
+  }
+  .field::placeholder {
+    color: var(--mute);
+  }
+  .field:focus {
+    outline: none;
+    background: rgba(255, 255, 255, 0.08);
+    box-shadow: inset 0 0 0 1px var(--accent);
+  }
+
+  .kbd {
+    @apply inline-grid h-5 min-w-[20px] place-items-center px-1 font-body text-[11px] font-bold leading-none;
+    color: var(--mute);
+    box-shadow: inset 0 0 0 1px var(--line);
   }
 
   .skeleton {
-    @apply cut cut-sm;
-    background: linear-gradient(90deg, var(--surface-2) 0%, color-mix(in srgb, var(--brass) 18%, var(--surface-2)) 50%, var(--surface-2) 100%);
+    background: linear-gradient(90deg, var(--surface) 0%, var(--surface-3) 50%, var(--surface) 100%);
     background-size: 200% 100%;
     animation: shimmer 1.4s linear infinite;
   }
 
   .glow-el {
-    box-shadow: 0 0 0 1px color-mix(in srgb, var(--el) 60%, transparent), 0 8px 28px -10px var(--el);
+    box-shadow: inset 0 0 0 1px var(--el-light), 0 0 24px -8px var(--el);
+  }
+
+  /* Gạch vàng ngắn trước tiêu đề / nhãn */
+  .accent-bar::before {
+    content: '';
+    display: inline-block;
+    width: 18px;
+    height: 3px;
+    margin-right: 10px;
+    vertical-align: middle;
+    background: var(--accent);
+  }
+
+  /* Tương thích code cũ: các lớp cắt góc giờ không cắt nữa (concept dùng góc vuông) */
+  .cut,
+  .cut-sm,
+  .cut-lg {
+    clip-path: none;
   }
 }
 
-/* Chữ đồng đúc – dùng cho tiêu đề lớn */
+/* Chữ lớn nhất của trang: trắng, bóng đổ sâu để đọc được trên ảnh */
 .text-metal {
-  background: linear-gradient(180deg, #fff6e2 0%, #f0d491 38%, #c9a25a 62%, #8a6526 100%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
-  filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.6));
+  color: var(--ink-strong);
+  text-shadow: 0 4px 30px rgba(0, 0, 0, 0.55);
 }
 
-/* Khung HUD: góc ngoặc đồng ở góc trên-trái và dưới-phải */
+/* Giữ tên lớp cũ để không vỡ code, không còn trang trí góc */
 .hud-frame {
   position: relative;
 }
-.hud-frame::before,
-.hud-frame::after {
-  content: '';
-  position: absolute;
-  width: 22px;
-  height: 22px;
-  border-color: var(--brass-light);
-  border-style: solid;
-  pointer-events: none;
-  z-index: 2;
-}
-.hud-frame::before {
-  top: -5px;
-  left: -5px;
-  border-width: 2px 0 0 2px;
-}
-.hud-frame::after {
-  right: -5px;
-  bottom: -5px;
-  border-width: 0 2px 2px 0;
-}
 
-/* Cờ hiệu Guild: đáy xẻ chữ V */
 .banner-notch {
-  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 90%, 0 100%);
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 91%, 0 100%);
 }
 
-/* Thanh cuộn mảnh màu đồng (thay thanh cuộn mặc định của Windows) */
 .scroll-thin {
   scrollbar-width: thin;
   scrollbar-color: var(--line) transparent;
@@ -182,6 +251,12 @@
 }
 .scroll-thin::-webkit-scrollbar-track {
   background: transparent;
+}
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
 }
 
 @keyframes shimmer {
@@ -201,6 +276,11 @@
 @keyframes bob {
   0%, 100% { transform: translateY(0); }
   50% { transform: translateY(-8px); }
+}
+
+@keyframes progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
 }
 
 .animate-socket { animation: socket-pulse 2.6s ease-in-out infinite; }

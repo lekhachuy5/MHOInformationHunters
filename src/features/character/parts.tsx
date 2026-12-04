@@ -1,15 +1,16 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
 import { useCharacters, usePrefetchProfile } from '@/api/queries';
 import type { Build, CharacterProfile } from '@/api/types';
+import { CharacterArt } from '@/components/CharacterArt';
 import { ElementCrest } from '@/components/ElementCrest';
 import { EmberField } from '@/components/EmberField';
-import { InferredBadge, RarityBadge, StatPlate, TierBadge } from '@/components/badges';
+import { InferredBadge, TierBadge } from '@/components/badges';
 import { Skeleton } from '@/components/feedback';
-import { useImage } from '@/lib/images';
 import { useLang } from '@/lib/i18n';
-import { cn } from '@/lib/cn';
+import { useSkins } from '@/lib/images';
+import { cn, elementVars } from '@/lib/cn';
 
 export const TABS = ['build', 'skill', 'team', 'equip', 'visage'] as const;
 export type TabKey = (typeof TABS)[number];
@@ -23,158 +24,190 @@ export function CharacterRail({ active }: { active: string }) {
   return (
     <nav
       aria-label="Adventurers"
-      className="sticky top-16 z-30 -mx-4 border-b border-[var(--line)] bg-[var(--bar)] px-4 lg:top-20 lg:mx-0 lg:max-h-[calc(100dvh-6rem)] lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0"
+      className="scroll-thin sticky top-[65px] z-30 -mx-4 border-b border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--bar)_94%,transparent)] px-4 backdrop-blur-md lg:top-[89px] lg:mx-0 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none"
     >
-      <ul className="scroll-thin flex gap-1.5 overflow-x-auto py-2 lg:flex-col lg:overflow-visible lg:py-0">
+      <p className="label mb-3 hidden lg:block">Adventurers</p>
+      <ul className="no-scrollbar flex gap-1 overflow-x-auto py-2 lg:flex-col lg:gap-0 lg:overflow-visible lg:py-0">
         {isLoading &&
           Array.from({ length: 8 }, (_, i) => (
             <li key={i}>
               <Skeleton className="h-11 w-32 lg:w-full" />
             </li>
           ))}
-        {data?.map((c) => (
-          <li key={c.slug} className="shrink-0">
-            <Link
-              to={`/c/${c.slug}`}
-              onMouseEnter={() => void prefetch(c.slug)}
-              aria-current={c.slug === active ? 'page' : undefined}
-              className={cn(
-                'cut cut-sm flex min-h-[44px] items-center gap-2 border px-2.5 text-sm no-underline transition-colors',
-                c.slug === active
-                  ? 'border-[var(--brass)] bg-[var(--surface-2)] text-[var(--ink-strong)]'
-                  : 'border-transparent text-[var(--ink-soft)] hover:border-[var(--line)] hover:bg-[var(--surface)]',
-              )}
-            >
-              <span className="h-2.5 w-2.5 shrink-0 rotate-45" style={{ background: c.element_color }} />
-              <span className="flex-1 whitespace-nowrap font-semibold">{c.name}</span>
-              <span className="hidden text-xs font-black text-[var(--mute)] lg:inline">{c.tier}</span>
-            </Link>
-          </li>
-        ))}
+        {data?.map((c) => {
+          const on = c.slug === active;
+          return (
+            <li key={c.slug} className="shrink-0">
+              <Link
+                to={`/c/${c.slug}`}
+                onMouseEnter={() => void prefetch(c.slug)}
+                aria-current={on ? 'page' : undefined}
+                className={cn(
+                  'relative flex min-h-[44px] items-center gap-2.5 px-3 text-[13px] font-semibold no-underline transition-colors',
+                  on ? 'bg-[var(--surface-2)] text-white' : 'text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-white',
+                )}
+              >
+                {on && <span className="absolute inset-x-2 bottom-0 h-[3px] bg-[var(--accent)] lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[3px]" aria-hidden />}
+                <ElementCrest element={c.element} color={c.element_color} light={c.element_color_light} size={20} />
+                <span className="flex-1 whitespace-nowrap">{c.name}</span>
+                <TierBadge tier={c.tier} color={c.tier_color} size="sm" className="hidden lg:inline-flex" />
+              </Link>
+            </li>
+          );
+        })}
       </ul>
     </nav>
   );
 }
 
 // ---------------------------------------------------------------------------
-// HeroBanner
+// HeroBanner – tràn viền: key art bên phải, tên in hoa cỡ lớn, thông số, nút trước/sau
 // ---------------------------------------------------------------------------
-export function HeroBanner({ profile }: { profile: CharacterProfile }) {
+export function HeroBanner({ profile, tab }: { profile: CharacterProfile; tab: TabKey }) {
   const { t, tt, lang } = useLang();
   const reduce = useReducedMotion();
   const c = profile.character;
-  const portrait = useImage('characters', c.slug, 'portrait');
-  const words = c.name.split(' ');
-  const offsets = words.map((_, w) => words.slice(0, w).join('').length);
+  const skins = useSkins(c.slug);
+  const [skinIdx, setSkinIdx] = useState(0);
+  const skin = skins[skinIdx] ?? skins[0];
 
   const lastChange = profile.last_change
     ? new Date(profile.last_change.at).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')
     : null;
 
+  const stats: [string, ReactNode][] = [
+    [
+      t('character.element'),
+      <span key="el" className="inline-flex items-center gap-1.5" style={{ color: 'var(--el-light)' }}>
+        <ElementCrest element={c.element.slug} size={20} />
+        {tt(c.element.name)}
+      </span>,
+    ],
+    [
+      t('character.class'),
+      <>
+        {tt(c.class.name)}
+        {c.class_note && <span className="ml-1 text-xs font-normal text-[var(--mute)]">({tt(c.class_note)})</span>}
+      </>,
+    ],
+    [t('character.weapon'), c.weapon_type ? tt(c.weapon_type.name) : t('character.allWeapons')],
+  ];
+
   return (
-    <section className="hud-frame">
-      <div className="plate cut-lg relative">
-      <div className="plate-inner cut-lg relative overflow-hidden">
-        <EmberField element={c.element.slug} color={c.element.color} light={c.element.color_light} className="absolute inset-0" />
-        <div
-          className="pointer-events-none absolute inset-0"
-          style={{
-            background:
-              'radial-gradient(ellipse at 82% 45%, color-mix(in srgb, var(--el) 45%, transparent), transparent 62%), linear-gradient(100deg, #0d0a08 30%, transparent 75%)',
-          }}
+    <section className="relative overflow-hidden">
+      <div className="absolute inset-0">
+        <CharacterArt
+          slug={c.slug}
+          name={c.name}
+          element={c.element.slug}
+          color={c.element.color}
+          light={c.element.color_light}
+          variant="hero"
+          srcOverride={skin?.image}
+          className="absolute inset-0 opacity-60 lg:left-[35%] lg:opacity-100 lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
         />
-        {/* Huy hiệu hệ cỡ lớn làm nền */}
-        <div className="pointer-events-none absolute -right-16 -top-10 opacity-[0.07] lg:hidden">
-          <ElementCrest element={c.element.slug} size={320} />
-        </div>
-        <div className="relative grid gap-6 p-5 sm:p-8 lg:grid-cols-[1fr_auto]">
-          <div className="min-w-0">
-            <div className="flex items-center gap-3">
-              <motion.div
-                initial={reduce ? false : { scale: 0.4, rotate: -20, opacity: 0 }}
-                animate={{ scale: 1, rotate: 0, opacity: 1 }}
-                transition={{ type: 'spring', stiffness: 260, damping: 16, delay: 0.15 }}
-              >
-                <TierBadge tier={profile.tier?.slug} color={profile.tier?.color} size="lg" />
-              </motion.div>
-              <div className="flex flex-col items-start gap-1">
-                <RarityBadge rarity={c.rarity} />
-                {c.is_protagonist && <span className="label">Protagonist</span>}
-              </div>
-            </div>
-
-            <h1
-              className={cn(
-                'mt-4 font-display font-black uppercase leading-[0.95] text-[var(--ink-strong)]',
-                c.name.length > 12 ? 'text-[36px] sm:text-[52px] lg:text-[60px]' : 'text-[44px] sm:text-[64px] lg:text-[76px]',
-              )}
-              style={{ textShadow: '0 2px 0 rgba(0,0,0,.7), 0 0 40px color-mix(in srgb, var(--el) 70%, transparent)' }}
-              aria-label={c.name}
-            >
-              {/* Mỗi từ là một khối không ngắt dòng → chỉ xuống dòng giữa các từ */}
-              {words.map((word, w) => (
-                <span key={`${c.slug}-${w}`} aria-hidden className="inline-block whitespace-nowrap">
-                  {word.split('').map((ch, i) => {
-                    const n = offsets[w]! + i;
-                    return (
-                      <motion.span
-                        key={i}
-                        className="inline-block"
-                        initial={reduce ? false : { opacity: 0, y: 18 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: reduce ? 0 : n * 0.06, duration: 0.35 }}
-                      >
-                        {ch}
-                      </motion.span>
-                    );
-                  })}
-                  {w < words.length - 1 && '\u00a0'}
-                </span>
-              ))}
-            </h1>
-
-            <p className="mt-4 max-w-2xl text-[15px] leading-relaxed text-[var(--ink-soft)] sm:text-base">{tt(c.summary)}</p>
-
-            <div className="mt-5 flex flex-wrap gap-2">
-              <StatPlate label={t('character.element')}>
-                <span style={{ color: 'var(--el-light)' }}>{tt(c.element.name)}</span>
-              </StatPlate>
-              <StatPlate label={t('character.class')}>
-                {tt(c.class.name)}
-                {c.class_note && <span className="ml-1 text-xs font-normal text-[var(--mute)]">({tt(c.class_note)})</span>}
-              </StatPlate>
-              <StatPlate label={t('character.weapon')}>
-                {c.weapon_type ? tt(c.weapon_type.name) : t('character.allWeapons')}
-              </StatPlate>
-            </div>
-
-            {lastChange && (
-              <p className="mt-4 text-[11px] text-[var(--mute)]">
-                {t('patch.lastUpdated', { date: lastChange, patch: profile.last_change?.patch ?? profile.patch.version })}
-              </p>
-            )}
-          </div>
-
-          <div className="relative hidden h-[280px] w-[280px] place-items-center self-center lg:grid">
-            <div className="animate-slow-spin absolute inset-0 rounded-full border border-dashed border-[var(--brass)] opacity-40" />
-            <div className="absolute inset-6 rounded-full border border-[var(--el)] opacity-40" />
-            <div className="animate-bob relative">
-              {portrait ? (
-                <img src={portrait} alt={c.name} className="max-h-[320px] drop-shadow-[0_10px_30px_var(--el)]" />
-              ) : (
-                <ElementCrest element={c.element.slug} size={180} label={tt(c.element.name)} />
-              )}
-            </div>
-          </div>
-        </div>
+        <EmberField element={c.element.slug} color={c.element.color} light={c.element.color_light} className="absolute inset-0" />
+        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--bg)_0%,color-mix(in_srgb,var(--bg)_90%,transparent)_34%,transparent_72%)]" />
+        <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--bg)_0%,transparent_50%)]" />
       </div>
+
+      <div className="relative mx-auto flex min-h-[460px] max-w-page flex-col justify-end px-4 pb-10 pt-16 sm:px-5 lg:min-h-[520px] lg:pb-12">
+        <motion.div
+          initial={reduce ? false : { opacity: 0, y: 14 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.45 }}
+          className="max-w-2xl"
+        >
+          <div className="flex flex-wrap items-center gap-2">
+            {profile.tier && <span className="tag">Tier {profile.tier.slug}</span>}
+            <span className="tag-outline">{c.rarity}</span>
+            {c.is_protagonist && <span className="tag-outline">Fated Adventurer</span>}
+          </div>
+
+          <h1
+            className={cn(
+              'text-metal mt-4 leading-[0.84]',
+              c.name.length > 12 ? 'text-[56px] sm:text-[80px] lg:text-[96px]' : 'text-[68px] sm:text-[104px] lg:text-[128px]',
+            )}
+          >
+            {c.name}
+          </h1>
+
+          <p className="mt-5 max-w-[58ch] text-[15px] leading-relaxed text-[var(--ink-soft)] sm:text-base">{tt(c.summary)}</p>
+
+          <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-4">
+            {stats.map(([k, v]) => (
+              <div key={k}>
+                <dt className="label">{k}</dt>
+                <dd className="mt-1 text-[15px] font-semibold text-white">{v}</dd>
+              </div>
+            ))}
+          </dl>
+
+          {skins.length > 1 && (
+            <div className="mt-6">
+              <p className="label">
+                Skin
+                {skin && <span className="ml-2 normal-case tracking-normal text-[var(--ink-soft)]">{tt(skin.name)}</span>}
+              </p>
+              <div className="mt-2 flex flex-wrap gap-2" role="radiogroup" aria-label="Skin">
+                {skins.map((s, i) => (
+                  <button
+                    key={s.slug}
+                    type="button"
+                    role="radio"
+                    aria-checked={i === skinIdx}
+                    aria-label={tt(s.name)}
+                    title={tt(s.name)}
+                    onClick={() => setSkinIdx(i)}
+                    className={cn(
+                      'relative h-14 w-14 overflow-hidden bg-[var(--surface-2)] transition-[box-shadow,transform] hover:-translate-y-0.5',
+                      i === skinIdx ? 'shadow-[inset_0_0_0_2px_var(--accent),0_0_0_1px_var(--accent)]' : 'shadow-[inset_0_0_0_1px_var(--line)]',
+                    )}
+                  >
+                    <img src={s.icon ?? s.image} alt="" loading="lazy" className="h-full w-full object-cover object-top" />
+                  </button>
+                ))}
+              </div>
+              {skin?.obtain_note && <p className="mt-2 max-w-md text-xs text-[var(--mute)]">{tt(skin.obtain_note)}</p>}
+            </div>
+          )}
+
+          {lastChange && (
+            <p className="mt-6 text-xs text-[var(--mute)]">
+              {t('patch.lastUpdated', { date: lastChange, patch: profile.last_change?.patch ?? profile.patch.version })}
+            </p>
+          )}
+        </motion.div>
+
+        {/* Trước / sau – góc dưới phải như nút điều hướng carousel */}
+        <div className="mt-8 flex gap-2 lg:absolute lg:bottom-12 lg:right-5 lg:mt-0">
+          <StepLink to={profile.prev ? `/c/${profile.prev}/${tab}` : null} label={t('character.prev')} dir="left" />
+          <StepLink to={profile.next ? `/c/${profile.next}/${tab}` : null} label={t('character.next')} dir="right" />
+        </div>
       </div>
     </section>
   );
 }
 
+function StepLink({ to, label, dir }: { to: string | null; label: string; dir: 'left' | 'right' }) {
+  const icon = (
+    <svg viewBox="0 0 12 12" className="h-3 w-3" aria-hidden>
+      <path d={dir === 'left' ? 'M7.5 2 3.5 6l4 4' : 'M4.5 2l4 4-4 4'} fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
+    </svg>
+  );
+  if (!to) return null;
+  return (
+    <Link to={to} className="btn px-4">
+      {dir === 'left' && icon}
+      {label}
+      {dir === 'right' && icon}
+    </Link>
+  );
+}
+
 // ---------------------------------------------------------------------------
-// TabBar – gạch chân trượt (layoutId); mobile chỉ hiện icon trừ tab đang chọn
+// TabBar – chữ in hoa nhỏ, gạch vàng trượt (layoutId); mobile chỉ hiện icon trừ tab đang chọn
 // ---------------------------------------------------------------------------
 const TAB_ICONS: Record<TabKey, string> = {
   build: 'M4 20 14 10M14 10l2-6 4 4-6 2zM4 20l3-1-2-2z',
@@ -187,7 +220,10 @@ const TAB_ICONS: Record<TabKey, string> = {
 export function TabBar({ slug, active, query }: { slug: string; active: TabKey; query: string }) {
   const { t } = useLang();
   return (
-    <div className="sticky top-[7.75rem] z-20 border-b border-[var(--line)] bg-[var(--bar)] lg:top-16" role="tablist">
+    <div
+      className="sticky top-[125px] z-20 border-b border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--bg)_92%,transparent)] backdrop-blur-md lg:top-[65px]"
+      role="tablist"
+    >
       <div className="flex">
         {TABS.map((tab) => {
           const on = tab === active;
@@ -199,21 +235,23 @@ export function TabBar({ slug, active, query }: { slug: string; active: TabKey; 
               to={`/c/${slug}/${tab}${query}`}
               replace
               className={cn(
-                'relative flex min-h-[48px] flex-1 items-center justify-center gap-2 px-2 text-sm font-bold uppercase tracking-wider no-underline transition-colors',
-                on ? 'text-[var(--ink-strong)]' : 'text-[var(--mute)] hover:text-[var(--ink)]',
+                'relative flex min-h-[52px] flex-1 items-center justify-center gap-2 px-2 text-[12px] font-bold uppercase tracking-[0.12em] no-underline transition-colors',
+                on ? 'text-white' : 'text-[var(--mute)] hover:text-white',
               )}
             >
-              <svg viewBox="0 0 24 24" className="h-[18px] w-[18px] shrink-0" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round" aria-hidden>
+              <svg
+                viewBox="0 0 24 24"
+                className={cn('h-[17px] w-[17px] shrink-0', on && 'text-[var(--accent)]')}
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinejoin="round"
+                aria-hidden
+              >
                 <path d={TAB_ICONS[tab]} />
               </svg>
               <span className={cn(on ? 'inline' : 'hidden sm:inline')}>{t(`tabs.${tab}`)}</span>
-              {on && (
-                <motion.span
-                  layoutId="tab-underline"
-                  className="absolute inset-x-2 bottom-0 h-[3px]"
-                  style={{ background: 'linear-gradient(90deg, var(--el), var(--el-light))', boxShadow: '0 0 12px var(--el)' }}
-                />
-              )}
+              {on && <motion.span layoutId="tab-underline" className="absolute inset-x-3 -bottom-px h-[3px] bg-[var(--accent)]" />}
             </Link>
           );
         })}
@@ -233,36 +271,35 @@ export function BuildSwitcher({ builds, active, onChange }: {
   const { t, tt } = useLang();
   if (builds.length <= 1) return null;
   return (
-    <div className="scroll-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1" role="radiogroup" aria-label={t('tabs.build')}>
-      {builds.map((b, i) => (
-        <button
-          key={b.id}
-          type="button"
-          role="radio"
-          aria-checked={i === active}
-          onClick={() => onChange(i)}
-          className={cn(
-            'cut cut-sm flex min-h-[44px] shrink-0 items-center gap-2 border px-3 text-left text-sm transition-colors',
-            i === active
-              ? 'border-[var(--el)] bg-[var(--surface-2)] text-[var(--ink-strong)] glow-el'
-              : 'border-[var(--line)] bg-[var(--surface)] text-[var(--ink-soft)] hover:border-[var(--brass)]',
-          )}
-        >
-          {b.element && <span className="h-2 w-2 rotate-45" style={{ background: b.element.color }} />}
-          <span className="font-semibold">{tt(b.name)}</span>
-          {b.target === 'radiant' && <span className="chip text-[10px] text-[var(--brass-light)]">{t('build.radiant')}</span>}
-          {b.is_inferred && <InferredBadge className="text-[10px]" />}
-        </button>
-      ))}
+    <div className="scroll-thin -mx-1 flex gap-2 overflow-x-auto px-1 pb-1.5" role="radiogroup" aria-label={t('tabs.build')}>
+      {builds.map((b, i) => {
+        const on = i === active;
+        return (
+          <button
+            key={b.id}
+            type="button"
+            role="radio"
+            aria-checked={on}
+            onClick={() => onChange(i)}
+            style={b.element ? elementVars(b.element.color, b.element.color_light) : undefined}
+            className={cn(
+              'flex min-h-[44px] shrink-0 items-center gap-2 px-3.5 text-left text-[13px] transition-colors',
+              on
+                ? 'bg-[var(--surface-2)] text-white shadow-[inset_0_0_0_1px_var(--accent),inset_0_-3px_0_var(--accent)]'
+                : 'bg-[var(--surface)] text-[var(--ink-soft)] shadow-[inset_0_0_0_1px_var(--line-soft)] hover:bg-[var(--surface-2)] hover:text-white',
+            )}
+          >
+            {b.element && <ElementCrest element={b.element.slug} color={b.element.color} light={b.element.color_light} size={20} />}
+            <span className="whitespace-nowrap font-semibold">{tt(b.name)}</span>
+            {b.target === 'radiant' && <span className="tag h-5 px-1.5 text-[10px]">{t('build.radiant')}</span>}
+            {b.is_inferred && <InferredBadge className="text-[11px]" />}
+          </button>
+        );
+      })}
     </div>
   );
 }
 
 export function SectionTitle({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <h2 className={cn('section-title mb-3 flex items-center gap-3', className)}>
-      <span className="h-3 w-3 rotate-45 border border-[var(--brass)] bg-[var(--el)]" />
-      {children}
-    </h2>
-  );
+  return <h2 className={cn('section-title accent-bar mb-5 text-[24px]', className)}>{children}</h2>;
 }

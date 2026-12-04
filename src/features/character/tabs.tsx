@@ -15,10 +15,10 @@ import { SectionTitle } from './parts';
 const list = { hidden: {}, show: { transition: { staggerChildren: 0.055 } } };
 const item = { hidden: { opacity: 0, y: 14 }, show: { opacity: 1, y: 0 } };
 
-function Card({ children, className }: { children: ReactNode; className?: string }) {
+function Card({ children, className, lit = false }: { children: ReactNode; className?: string; lit?: boolean }) {
   return (
-    <motion.div variants={item} className={cn('plate', className)}>
-      <div className="plate-inner p-4 sm:p-5">{children}</div>
+    <motion.div variants={item} className={cn('plate', lit && 'plate-el', className)}>
+      <div className="plate-inner p-4 sm:p-6">{children}</div>
     </motion.div>
   );
 }
@@ -31,24 +31,24 @@ export function BuildTab({ profile, build }: { profile: CharacterProfile; build:
   if (!build) return <EmptyState>{t('build.noBuild')}</EmptyState>;
   return (
     <motion.div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)]" variants={list} initial="hidden" animate="show">
-      <Card className="lg:col-span-2">
+      <Card className="lg:col-span-2" lit>
         <div className="flex flex-wrap items-center gap-2">
-          <h2 className="font-display text-2xl font-bold uppercase text-[var(--ink-strong)]">{tt(build.name)}</h2>
+          <h2 className="mr-1 font-display text-[32px] font-bold leading-none text-[var(--ink-strong)]">{tt(build.name)}</h2>
           <span className="chip">{build.target === 'radiant' ? t('build.radiant') : t('build.normal')}</span>
           {build.is_inferred && <InferredBadge />}
         </div>
-        <div className="mt-4 grid gap-4 sm:grid-cols-2">
-          <div>
-            <div className="label">{t('build.whenToUse')}</div>
+        <div className="mt-5 grid gap-5 sm:grid-cols-2 sm:gap-8">
+          <div className="border-l-2 border-[color-mix(in_srgb,var(--el-light)_60%,transparent)] pl-4">
+            <div className="text-[13px] font-semibold text-[var(--el-light)]">{t('build.whenToUse')}</div>
             <p className="mt-1 text-[var(--ink-soft)]">{tt(build.when_to_use)}</p>
           </div>
-          <div>
-            <div className="label">{t('build.why')}</div>
+          <div className="border-l-2 border-[color-mix(in_srgb,var(--brass)_55%,transparent)] pl-4">
+            <div className="text-[13px] font-semibold text-[var(--brass-light)]">{t('build.why')}</div>
             <p className="mt-1 text-[var(--ink-soft)]">{tt(build.rationale)}</p>
           </div>
         </div>
         {build.source && (
-          <p className="mt-4 text-xs text-[var(--mute)]">
+          <p className="mt-5 border-t border-[var(--line-soft)] pt-3 text-xs text-[var(--mute)]">
             {t('build.source')}:{' '}
             {build.source.url ? (
               <a href={build.source.url} target="_blank" rel="noreferrer">{build.source.title}</a>
@@ -81,6 +81,7 @@ export function BuildTab({ profile, build }: { profile: CharacterProfile; build:
           <ul className="space-y-3">
             {profile.buddies.map((b) => (
               <li key={b.slug} className="flex items-start gap-3">
+                <BuddyThumb slug={b.slug} name={b.name} />
                 <TierBadge tier={b.tier} size="sm" />
                 <div>
                   <div className="font-semibold text-[var(--ink-strong)]">
@@ -132,19 +133,19 @@ export function WeaponCard({ build }: { build: Build }) {
           {img ? <img src={img} alt={w.name} className="h-14 w-14 object-contain" loading="lazy" /> : <ElementCrest element={w.element?.slug ?? 'all'} size={48} />}
         </div>
         <div className="min-w-0">
-          <div className="font-display text-lg font-bold text-[var(--ink-strong)]">{w.name}</div>
+          <div className="font-display text-[24px] font-bold leading-none text-[var(--ink-strong)]">{w.name}</div>
           <div className="text-xs text-[var(--mute)]">
             {tt(w.type.name)}
-            {w.rank && ` · ${t('equip.rank')} ${w.rank}`}
+            {w.rank && `, ${t('equip.rank')} ${w.rank}`}
           </div>
         </div>
       </div>
       {stats.length > 0 && (
         <dl className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-3">
           {stats.map(([k, v]) => (
-            <div key={k} className="cut cut-sm bg-[var(--surface-2)] px-3 py-2">
+            <div key={k} className="cut cut-sm bg-[var(--surface-2)] px-3 py-2 shadow-[inset_0_1px_0_rgba(255,236,200,.05)]">
               <dt className="label">{k}</dt>
-              <dd className={cn('font-bold tabular-nums', v.startsWith('-') ? 'text-[#ff8a7a]' : 'text-[var(--ink-strong)]')}>{v}</dd>
+              <dd className={cn('mt-0.5 text-lg font-bold leading-tight tabular-nums', v.startsWith('-') ? 'text-[var(--bad)]' : 'text-[var(--ink-strong)]')}>{v}</dd>
             </div>
           ))}
         </dl>
@@ -199,11 +200,11 @@ export function KitCard({ entry }: { entry: KitEntry }) {
     <motion.div variants={item} className="plate">
       <div className="plate-inner p-4">
         <div className="flex items-center gap-2">
-          <span className={cn('chip text-[10px] uppercase tracking-widest', entry.kind === 'ultimate' && 'text-[var(--el-light)]')}>
+          <span className={cn('chip text-[11px]', entry.kind === 'ultimate' && 'text-[var(--el-light)] shadow-[inset_0_0_0_1px_color-mix(in_srgb,var(--el-light)_55%,transparent)]')}>
             {kindLabel}
           </span>
         </div>
-        <h3 className="mt-2 font-display text-base font-bold uppercase text-[var(--brass-light)]">{tt(entry.title)}</h3>
+        <h3 className="mt-3 font-display text-[22px] font-bold text-[var(--brass-light)]">{tt(entry.title)}</h3>
         <p className="mt-1 text-[15px] leading-relaxed text-[var(--ink-soft)]">{tt(entry.body)}</p>
       </div>
     </motion.div>
@@ -235,7 +236,7 @@ export function TeamCard({ team, highlight }: { team: Team; highlight?: string }
       <div className="plate-inner p-4 sm:p-5">
         <div className="flex flex-wrap items-center gap-2">
           <span className="h-3 w-3 rotate-45" style={{ background: 'var(--el)' }} />
-          <h3 className="font-display text-xl font-bold uppercase text-[var(--ink-strong)]">{tt(team.name)}</h3>
+          <h3 className="font-display text-[26px] font-bold leading-none text-[var(--ink-strong)]">{tt(team.name)}</h3>
           {team.is_f2p && <span className="chip text-[var(--brass-light)]">{t('team.f2p')}</span>}
         </div>
         <div className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -281,7 +282,7 @@ export function TeamSlot({ member, highlight }: { member: Team['members'][number
       )}
       <ElementCrest element={c.element.slug} size={36} />
       <span className="text-sm font-bold text-[var(--ink-strong)]">{c.name}</span>
-      <span className="text-[10px] uppercase tracking-widest text-[var(--mute)]">{c.class}</span>
+      <span className="text-[11px] text-[var(--mute)]">{c.class}</span>
     </Link>
   );
 }
@@ -386,4 +387,10 @@ export function VisageSocket({ slot }: { slot: BuildVisageSlot }) {
       </div>
     </motion.div>
   );
+}
+
+function BuddyThumb({ slug, name }: { slug: string; name: string }) {
+  const img = useImage('buddies', slug);
+  if (!img) return null;
+  return <img src={img} alt={name} loading="lazy" className="h-12 w-12 shrink-0 object-cover" />;
 }

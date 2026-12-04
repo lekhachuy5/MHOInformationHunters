@@ -6,6 +6,7 @@ import { useLang } from '@/lib/i18n';
 import { elementVars } from '@/lib/cn';
 import { useImage } from '@/lib/images';
 import { ElementCrest } from './ElementCrest';
+import { cn } from '@/lib/cn';
 
 /**
  * Cờ hiệu Guild cho nhân vật đầu bảng: thanh treo bằng đồng, vải nhuộm màu hệ,
@@ -27,9 +28,9 @@ export function GuildStandard({ c, index }: { c: CharacterListItem; index: numbe
       whileHover={reduce ? undefined : { y: 6 }}
     >
       {/* Thanh treo */}
-      <div className="relative z-10 mx-auto h-3 w-[calc(100%+16px)] -translate-x-2 rounded-[2px] bg-gradient-to-b from-[#f0d491] via-[#c9a25a] to-[#6e4f1d] shadow-[0_3px_6px_rgba(0,0,0,.6)]">
-        <span className="absolute -left-1 top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 bg-[#c9a25a]" />
-        <span className="absolute -right-1 top-1/2 h-4 w-4 -translate-y-1/2 rotate-45 bg-[#c9a25a]" />
+      <div className="relative z-10 mx-auto h-3 w-[calc(100%+16px)] -translate-x-2 rounded-[2px] bg-[image:var(--metal)] shadow-[0_4px_8px_rgba(0,0,0,.65)]">
+        <span className="absolute -left-1.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 rotate-45 bg-[image:var(--metal)] shadow-[0_2px_4px_rgba(0,0,0,.6)]" />
+        <span className="absolute -right-1.5 top-1/2 h-[18px] w-[18px] -translate-y-1/2 rotate-45 bg-[image:var(--metal)] shadow-[0_2px_4px_rgba(0,0,0,.6)]" />
       </div>
 
       <Link
@@ -40,9 +41,9 @@ export function GuildStandard({ c, index }: { c: CharacterListItem; index: numbe
         aria-label={`${c.name} – Tier ${c.tier ?? ''}`}
       >
         {/* Viền đồng */}
-        <div className="banner-notch bg-gradient-to-b from-[#c9a25a] via-[#5a4423] to-[#c9a25a] p-[2px]">
+        <div className="banner-notch bg-gradient-to-b from-[#e3c27a] via-[#5a4423] to-[#c9a25a] p-[2px] transition-[filter] duration-300 group-hover:brightness-125">
           <div
-            className="banner-notch relative flex h-[268px] flex-col items-center overflow-hidden px-3 pb-10 pt-5 text-center"
+            className="banner-notch relative flex h-[288px] flex-col items-center overflow-hidden px-3 pb-10 pt-5 text-center"
             style={{
               background:
                 'linear-gradient(180deg, color-mix(in srgb, var(--el) 70%, #120d09) 0%, color-mix(in srgb, var(--el) 28%, #120d09) 45%, #120d09 100%)',
@@ -59,9 +60,7 @@ export function GuildStandard({ c, index }: { c: CharacterListItem; index: numbe
               style={{ background: 'var(--el-light)' }}
             />
 
-            <span className="relative font-display text-[11px] font-bold tracking-[0.3em] text-[var(--ink-strong)] opacity-80">
-              {c.rarity}
-            </span>
+            <span className="relative text-[12px] font-bold tracking-[0.2em] text-[var(--ink-strong)] opacity-75">{c.rarity}</span>
 
             <div className="relative mt-3 grid h-[96px] w-[96px] place-items-center">
               {icon ? (
@@ -71,10 +70,16 @@ export function GuildStandard({ c, index }: { c: CharacterListItem; index: numbe
               )}
             </div>
 
-            <h3 className="relative mt-4 font-display text-[17px] font-black uppercase leading-tight text-[var(--ink-strong)] [text-shadow:0_2px_8px_rgba(0,0,0,.8)]">
+            <h3
+              className={cn(
+                'relative mt-4 font-display font-bold leading-[1.02] text-[var(--ink-strong)] [text-shadow:0_2px_10px_rgba(0,0,0,.85)]',
+                c.name.length > 10 ? 'text-[19px]' : 'text-[24px]',
+              )}
+            >
               {c.name}
             </h3>
-            <p className="relative mt-1.5 text-[12px] leading-snug text-[var(--ink-soft)]">
+            <span className="relative mt-3 h-px w-10 bg-[color-mix(in_srgb,var(--el-light)_70%,transparent)]" aria-hidden />
+            <p className="relative mt-2.5 text-[12.5px] leading-snug text-[var(--ink-soft)]">
               {tt(c.class_name)}
               <br />
               <span className="text-[var(--mute)]">{c.weapon_type ? tt(c.weapon_name) : t('character.allWeapons')}</span>

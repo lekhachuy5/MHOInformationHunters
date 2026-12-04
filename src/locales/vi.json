@@ -14,7 +14,10 @@
     "home": "Trang chủ",
     "admin": "Quản trị",
     "search": "Tìm Adventurer…",
-    "searchHint": "Nhấn / để tìm"
+    "searchHint": "Nhấn / để tìm",
+    "noResults": "Không có Adventurer nào khớp.",
+    "tierList": "Bảng xếp hạng",
+    "patchNotes": "Thay đổi patch"
   },
   "patch": {
     "label": "Patch",
@@ -40,7 +43,16 @@
     "empty": "Không có Adventurer nào khớp bộ lọc.",
     "topTier": "Đầu bảng meta",
     "patchNotes": "Thay đổi patch {{version}}",
-    "clearFilters": "Bỏ lọc"
+    "clearFilters": "Bỏ lọc",
+    "viewBuild": "Xem build",
+    "byClass": "Chọn theo vai trò",
+    "browse": "Tất cả Adventurer",
+    "tabAll": "Tất cả",
+    "classCount": "{{count}} Adventurer",
+    "mosaicSub": "Tier, build và đội hình đã thay đổi ra sao so với patch trước.",
+    "mosaicCta": "Xem thay đổi",
+    "slide": "Chuyển tới {{name}}",
+    "next": "Tiếp theo"
   },
   "filters": {
     "element": "Hệ",
@@ -149,7 +161,8 @@
     "checkMail": "Mở email mới nhất trong hộp thư và bấm link đăng nhập.",
     "welcome": "Khu quản trị wiki",
     "or": "hoặc",
-    "proposals": "Đề xuất cập nhật"
+    "proposals": "Đề xuất cập nhật",
+    "adminOnly": "Màn hình này chỉ dành cho admin."
   },
   "sync": {
     "title": "Kiểm tra cập nhật",
@@ -203,6 +216,31 @@
       "arms": "Tay",
       "waist": "Eo",
       "legs": "Chân"
+    },
+    "fetchError": "Không gọi được Edge Function \"sync-sources\". Thường là do function chưa được deploy lên Supabase (Supabase trả 404 nên trình duyệt báo lỗi CORS). Chạy: npx supabase functions deploy sync-sources --use-api",
+    "relayError": "Supabase không chuyển được request tới function. Xem Logs của function trong Supabase Dashboard.",
+    "import": {
+      "hint": "Nhờ Claude đọc các trang nguồn rồi dán kết quả vào đây. Hệ thống so với dữ liệu hiện tại và tạo đề xuất; web không đổi cho tới khi bạn duyệt.",
+      "step1": "1. Sao chép prompt và dán vào Claude",
+      "step1Hint": "Prompt có sẵn {{count}} nguồn và danh sách Adventurer. Dùng Claude có bật tìm kiếm web để Claude đọc được các trang.",
+      "copy": "Sao chép prompt",
+      "copied": "Đã sao chép",
+      "copyFailed": "Không sao chép được. Mở \"Xem prompt\" và chép tay.",
+      "openClaude": "Mở claude.ai",
+      "showPrompt": "Xem prompt",
+      "step2": "2. Dán câu trả lời JSON của Claude",
+      "submit": "Tạo đề xuất",
+      "running": "Đang tạo đề xuất…",
+      "invalid": "JSON không hợp lệ: {{error}}",
+      "noResults": "Không thấy mảng \"results\" trong JSON. Hãy dán nguyên khối ```json Claude trả về.",
+      "apiButton": "Hoặc chạy tự động bằng Claude API",
+      "apiHint": "Cần secret ANTHROPIC_API_KEY trên Supabase, tính phí theo lượt"
     }
+  },
+  "footer": {
+    "wiki": "Wiki",
+    "topTier": "Đầu bảng meta",
+    "patch": "Patch đang xem",
+    "about": "Giới thiệu"
   }
 }

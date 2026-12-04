@@ -8,18 +8,42 @@
  *
  * AI KHÔNG ghi vào dữ liệu wiki – chỉ tạo đề xuất. Duyệt qua RPC apply_proposal (0008).
  *
- * Secrets cần đặt: ANTHROPIC_API_KEY (bắt buộc), ANTHROPIC_MODEL, SYNC_COOLDOWN_MINUTES (tuỳ chọn).
+ * Hai chế độ:
+ *  - Mặc định (API): function tự đọc trang nguồn và gọi Claude API → cần secret ANTHROPIC_API_KEY.
+ *  - Nhập tay (body { mode: 'import', results: [...] }): dữ liệu đã trích sẵn (vd. nhờ Claude trong chat
+ *    đọc nguồn rồi dán JSON vào admin). Bỏ qua bước đọc trang + gọi API, KHÔNG cần ANTHROPIC_API_KEY,
+ *    nhưng vẫn áp đúng quy tắc so sánh / "đã xác nhận" / chống trùng như chế độ API.
+ *
+ * Secrets: ANTHROPIC_API_KEY (chỉ chế độ API), ANTHROPIC_MODEL, SYNC_COOLDOWN_MINUTES (tuỳ chọn).
  * SUPABASE_URL / SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY do Supabase tự cung cấp.
  */
 import { createClient, type SupabaseClient } from 'npm:@supabase/supabase-js@2';
 
 declare const EdgeRuntime: { waitUntil(promise: Promise<unknown>): void } | undefined;
 
+// Danh sách header khớp với những gì supabase-js gửi (xem '@supabase/supabase-js/cors') + header audit của app.
 const CORS = {
   'Access-Control-Allow-Origin': '*',
-  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, x-change-reason',
+  'Access-Control-Allow-Headers':
+    'authorization, x-client-info, apikey, content-type, x-retry-count, traceparent, tracestate, baggage, x-change-reason',
   'Access-Control-Allow-Methods': 'POST, OPTIONS',
+  'Access-Control-Max-Age': '86400',
 };
+
+/**
+ * Khoá Supabase cho function. Dự án dùng API key mới (sb_publishable_ / sb_secret_) có thể không còn
+ * SUPABASE_ANON_KEY / SUPABASE_SERVICE_ROLE_KEY dạng cũ → đọc SUPABASE_PUBLISHABLE_KEYS / SUPABASE_SECRET_KEYS.
+ */
+function supabaseKey(legacy: string, named: string): string {
+  const old = Deno.env.get(legacy);
+  if (old) return old;
+  try {
+    const keys = JSON.parse(Deno.env.get(named) ?? '{}') as Record<string, string>;
+    return keys.default ?? Object.values(keys)[0] ?? '';
+  } catch {
+    return '';
+  }
+}
 
 const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-sonnet-5-5';
 const COOLDOWN_MIN = Number(Deno.env.get('SYNC_COOLDOWN_MINUTES') ?? '10');
@@ -104,11 +128,20 @@ Deno.serve(async (req: Request) => {
 
   try {
     const url = Deno.env.get('SUPABASE_URL')!;
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')!;
-    const serviceKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!;
+    const anonKey = supabaseKey('SUPABASE_ANON_KEY', 'SUPABASE_PUBLISHABLE_KEYS');
+    const serviceKey = supabaseKey('SUPABASE_SERVICE_ROLE_KEY', 'SUPABASE_SECRET_KEYS');
+    if (!anonKey || !serviceKey) return json({ error: 'Function không đọc được khoá Supabase (anon/publishable, service_role/secret)' }, 500);
+    const body = (await req.json().catch(() => ({}))) as { mode?: string; results?: unknown };
+    const importMode = body?.mode === 'import';
+    let imported: Map<string, Extraction> | null = null;
+    if (importMode) {
+      const parsed = parseImport(body.results);
+      if (typeof parsed === 'string') return json({ error: parsed }, 400);
+      imported = parsed;
+    }
     const apiKey = Deno.env.get('ANTHROPIC_API_KEY');
-    if (!apiKey) {
-      return json({ error: 'Chưa đặt ANTHROPIC_API_KEY: chạy `npx supabase secrets set ANTHROPIC_API_KEY=...`' }, 500);
+    if (!importMode && !apiKey) {
+      return json({ error: 'Chưa đặt ANTHROPIC_API_KEY: chạy `npx supabase secrets set ANTHROPIC_API_KEY=...` hoặc dùng "Nhập kết quả" trong admin' }, 500);
     }
 
     // Quyền của người bấm (theo JWT của họ, RLS áp dụng)
@@ -128,7 +161,7 @@ Deno.serve(async (req: Request) => {
       .order('id', { ascending: false })
       .limit(1)
       .maybeSingle();
-    if (last) {
+    if (last && !importMode) {
       const ageMin = (Date.now() - new Date(last.started_at).getTime()) / 60_000;
       if (last.status === 'running' && ageMin < 10) return json({ run_id: last.id, status: 'running', reused: true }, 202);
       if (ageMin < COOLDOWN_MIN) {
@@ -138,12 +171,12 @@ Deno.serve(async (req: Request) => {
 
     const { data: run, error: runErr } = await db
       .from('sync_runs')
-      .insert({ status: 'running', triggered_by: userData.user?.id ?? null, attributes: { model: MODEL } })
+      .insert({ status: 'running', triggered_by: userData.user?.id ?? null, attributes: importMode ? { mode: 'import' } : { mode: 'api', model: MODEL } })
       .select('id')
       .single();
     if (runErr) throw runErr;
 
-    const task = runSync(db, run.id, apiKey).catch(async (err) => {
+    const task = runSync(db, run.id, imported ? { imported } : { apiKey: apiKey! }).catch(async (err) => {
       await db
         .from('sync_runs')
         .update({ status: 'failed', error: String((err as Error)?.message ?? err), finished_at: new Date().toISOString() })
@@ -161,7 +194,9 @@ Deno.serve(async (req: Request) => {
 // ---------------------------------------------------------------------------
 // Đồng bộ
 // ---------------------------------------------------------------------------
-async function runSync(db: SupabaseClient, runId: number, apiKey: string) {
+type SyncInput = { apiKey: string; imported?: undefined } | { imported: Map<string, Extraction>; apiKey?: undefined };
+
+async function runSync(db: SupabaseClient, runId: number, input: SyncInput) {
   const { data: sources, error: srcErr } = await db
     .from('sources')
     .select('slug, title, url, attributes')
@@ -171,10 +206,16 @@ async function runSync(db: SupabaseClient, runId: number, apiKey: string) {
   const characters = await loadCharacters(db);
 
   // Đọc + trích từng nguồn (giới hạn song song)
-  const results = await mapLimit(sources as Source[], CONCURRENCY, async (source) => {
+  // Chế độ nhập tay: chỉ xét các nguồn có trong dữ liệu dán vào; nguồn lạ → báo lỗi trong summary
+  const known = new Set((sources as Source[]).map((s) => s.slug));
+  const unknownImported = input.imported ? [...input.imported.keys()].filter((k) => !known.has(k)) : [];
+  const targets = input.imported ? (sources as Source[]).filter((s) => input.imported!.has(s.slug)) : (sources as Source[]);
+
+  const results = await mapLimit(targets, CONCURRENCY, async (source) => {
     try {
+      if (input.imported) return { source, data: input.imported.get(source.slug)!, error: null as string | null };
       const text = await fetchPageText(source.url);
-      const data = await extract(apiKey, source, text, characters);
+      const data = await extract(input.apiKey, source, text, characters);
       return { source, data, error: null as string | null };
     } catch (err) {
       return { source, data: null, error: String((err as Error)?.message ?? err) };
@@ -308,7 +349,11 @@ async function runSync(db: SupabaseClient, runId: number, apiKey: string) {
       finished_at: new Date().toISOString(),
       summary: {
         sources_ok: ok.map((r) => r.source.slug),
-        sources_failed: results.filter((r) => r.error).map((r) => ({ slug: r.source.slug, error: r.error })),
+        sources_failed: [
+          ...results.filter((r) => r.error).map((r) => ({ slug: r.source.slug, error: r.error })),
+          ...unknownImported.map((slug) => ({ slug, error: 'Không có nguồn này (hoặc nguồn chưa bật sync) trong bảng sources' })),
+        ],
+        mode: input.imported ? 'import' : 'api',
         proposals_found: proposals.length,
         proposals_new: inserted,
         game_versions: [...new Set(ok.map((r) => r.data!.game_version).filter(Boolean))],
@@ -588,6 +633,61 @@ const pickSource = (s: Source) => ({ slug: s.slug, title: s.title, url: s.url })
 async function sha(text: string): Promise<string> {
   const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
   return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
+}
+
+// ---------------------------------------------------------------------------
+// Chế độ nhập tay: kiểm tra + làm sạch JSON dán vào
+// ---------------------------------------------------------------------------
+function parseImport(raw: unknown): Map<string, Extraction> | string {
+  if (!Array.isArray(raw) || raw.length === 0) return 'Thiếu "results": cần một mảng kết quả theo từng nguồn';
+  if (raw.length > 50) return 'Tối đa 50 nguồn mỗi lần nhập';
+  const str = (v: unknown) => (typeof v === 'string' && v.trim() ? v.trim() : undefined);
+  const num = (v: unknown) => (typeof v === 'number' && Number.isFinite(v) ? v : null);
+  const out = new Map<string, Extraction>();
+  for (const [i, item] of raw.entries()) {
+    const r = item as Record<string, unknown>;
+    const slug = str(r?.source);
+    if (!slug) return `results[${i}] thiếu "source" (slug nguồn)`;
+    const tiers = (Array.isArray(r.tiers) ? r.tiers : [])
+      .map((t) => ({ character: str((t as Record<string, unknown>)?.character), tier: str((t as Record<string, unknown>)?.tier)?.toUpperCase() }))
+      .filter((t): t is { character: string; tier: string } => Boolean(t.character && t.tier && TIER_ORDER.includes(t.tier)));
+    const builds: ExtractedBuild[] = [];
+    for (const b of Array.isArray(r.builds) ? (r.builds as Record<string, unknown>[]) : []) {
+      const character = str(b?.character);
+      const name = str(b?.name);
+      if (!character || !name) continue;
+      const w = b.weapon as Record<string, unknown> | null | undefined;
+      const armor = (b.armor ?? {}) as Record<string, unknown>;
+      builds.push({
+        character,
+        name,
+        target: b.target === 'radiant' ? 'radiant' : 'normal',
+        element: ELEMENTS.includes(b.element as (typeof ELEMENTS)[number]) ? (b.element as string) : null,
+        when_to_use: str(b.when_to_use),
+        rationale: str(b.rationale),
+        weapon: w && str(w.name)
+          ? {
+              name: str(w.name)!,
+              type: WEAPON_TYPES.includes(w.type as (typeof WEAPON_TYPES)[number]) ? (w.type as string) : undefined,
+              element: ELEMENTS.includes(w.element as (typeof ELEMENTS)[number]) ? (w.element as string) : null,
+              element_value: num(w.element_value),
+              affinity: num(w.affinity),
+            }
+          : null,
+        armor: Object.fromEntries(SLOTS.map((s) => [s, str(armor[s]) ?? null])),
+        skills: (Array.isArray(b.skills) ? (b.skills as Record<string, unknown>[]) : [])
+          .map((k) => ({ name: str(k?.name), level: num(k?.level), set: k?.set === true }))
+          .filter((k): k is { name: string; level: number | null; set: boolean } => Boolean(k.name)),
+      });
+    }
+    const prev = out.get(slug);
+    out.set(slug, {
+      game_version: str(r.game_version) ?? prev?.game_version ?? null,
+      tiers: [...(prev?.tiers ?? []), ...tiers],
+      builds: [...(prev?.builds ?? []), ...builds],
+    });
+  }
+  return out;
 }
 
 async function mapLimit<T, R>(items: T[], limit: number, fn: (item: T) => Promise<R>): Promise<R[]> {

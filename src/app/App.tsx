@@ -5,6 +5,7 @@ import { motion } from 'motion/react';
 import { AuthProvider } from './AuthProvider';
 import { PatchProvider } from './PatchProvider';
 import { TopBar } from '@/components/TopBar';
+import { Footer } from '@/components/Footer';
 import { PatchBanner } from '@/components/PatchBanner';
 import { Skeleton } from '@/components/feedback';
 import { HomePage } from '@/features/home/HomePage';
@@ -76,16 +77,14 @@ function PublicLayout() {
       )}
       <motion.main
         key={pageKey}
-        className="flex-1"
+        className="flex-1 pb-20"
         initial={{ opacity: 0, y: 8 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.28, ease: 'easeOut' }}
       >
         <Outlet />
       </motion.main>
-      <footer className="mt-16 border-t border-[var(--line)] bg-[var(--bar)]">
-        <div className="mx-auto max-w-page px-4 py-6 text-xs text-[var(--mute)]">{t('app.footer')}</div>
-      </footer>
+      <Footer />
     </div>
   );
 }
@@ -94,8 +93,9 @@ function NotFound() {
   const { t } = useLang();
   return (
     <div className="mx-auto max-w-page px-4 py-24 text-center">
-      <h1 className="section-title">{t('app.notFound')}</h1>
-      <Link to="/" className="btn mt-6 no-underline">
+      <p className="text-metal font-display text-[120px] font-extrabold leading-none">404</p>
+      <h1 className="section-title mt-2">{t('app.notFound')}</h1>
+      <Link to="/" className="btn mt-6">
         {t('app.backHome')}
       </Link>
     </div>

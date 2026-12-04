@@ -14,7 +14,10 @@
     "home": "Home",
     "admin": "Admin",
     "search": "Search Adventurers…",
-    "searchHint": "Press / to search"
+    "searchHint": "Press / to search",
+    "noResults": "No Adventurer matches.",
+    "tierList": "Tier list",
+    "patchNotes": "Patch notes"
   },
   "patch": {
     "label": "Patch",
@@ -40,7 +43,16 @@
     "empty": "No Adventurer matches these filters.",
     "topTier": "Top of the meta",
     "patchNotes": "Patch {{version}} changes",
-    "clearFilters": "Clear filters"
+    "clearFilters": "Clear filters",
+    "viewBuild": "View build",
+    "byClass": "Browse by role",
+    "browse": "All Adventurers",
+    "tabAll": "All",
+    "classCount": "{{count}} Adventurers",
+    "mosaicSub": "How tiers, builds and teams changed since the last patch.",
+    "mosaicCta": "See changes",
+    "slide": "Go to {{name}}",
+    "next": "Next"
   },
   "filters": {
     "element": "Element",
@@ -149,7 +161,8 @@
     "checkMail": "Open the newest email in your inbox and click the sign-in link.",
     "welcome": "Wiki admin area",
     "or": "or",
-    "proposals": "Update proposals"
+    "proposals": "Update proposals",
+    "adminOnly": "This screen is for admins only."
   },
   "sync": {
     "title": "Check for updates",
@@ -203,6 +216,31 @@
       "arms": "Arms",
       "waist": "Waist",
       "legs": "Legs"
+    },
+    "fetchError": "Could not reach the \"sync-sources\" Edge Function. Usually it has not been deployed to Supabase yet (Supabase answers 404, which the browser reports as a CORS error). Run: npx supabase functions deploy sync-sources --use-api",
+    "relayError": "Supabase could not relay the request to the function. Check the function logs in the Supabase Dashboard.",
+    "import": {
+      "hint": "Ask Claude to read the source pages, then paste its answer here. It is compared with the current data to create proposals; nothing on the site changes until you approve.",
+      "step1": "1. Copy the prompt and paste it into Claude",
+      "step1Hint": "The prompt includes {{count}} sources and the Adventurer list. Use Claude with web search on so it can read the pages.",
+      "copy": "Copy prompt",
+      "copied": "Copied",
+      "copyFailed": "Could not copy. Open \"Show prompt\" and copy it by hand.",
+      "openClaude": "Open claude.ai",
+      "showPrompt": "Show prompt",
+      "step2": "2. Paste Claude's JSON answer",
+      "submit": "Create proposals",
+      "running": "Creating proposals…",
+      "invalid": "Invalid JSON: {{error}}",
+      "noResults": "No \"results\" array found. Paste the whole ```json block Claude returned.",
+      "apiButton": "Or run automatically with the Claude API",
+      "apiHint": "Needs the ANTHROPIC_API_KEY secret on Supabase; billed per run"
     }
+  },
+  "footer": {
+    "wiki": "Wiki",
+    "topTier": "Top of the meta",
+    "patch": "Viewing patch",
+    "about": "About"
   }
 }

@@ -53,3 +53,7 @@ secret = "env(SUPABASE_AUTH_GITHUB_SECRET)"
 # Edge Function cho nút "Kiểm tra cập nhật" (chỉ người đã đăng nhập gọi được; quyền editor kiểm trong code)
 [functions.sync-sources]
 verify_jwt = true
+
+# Edge Function cho màn Người dùng (mời + danh sách email); chỉ admin – kiểm trong code
+[functions.invite-user]
+verify_jwt = true

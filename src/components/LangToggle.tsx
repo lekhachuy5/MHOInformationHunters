@@ -6,19 +6,26 @@ export function LangToggle() {
   const { lang, setLang } = useLang();
   const opts: Lang[] = ['vi', 'en'];
   return (
-    <div className="cut cut-sm flex h-11 shrink-0 border border-[var(--line)] bg-[var(--surface)] p-0.5" role="group" aria-label="Language">
+    <div
+      className="cut cut-sm flex h-11 shrink-0 gap-0.5 bg-[color-mix(in_srgb,var(--surface)_70%,black)] p-1 shadow-[inset_0_0_0_1px_var(--line)]"
+      role="group"
+      aria-label="Language"
+    >
       {opts.map((l) => (
         <button
           key={l}
           type="button"
           onClick={() => setLang(l)}
           aria-pressed={lang === l}
+          lang={l}
           className={cn(
-            'cut cut-sm min-w-[40px] px-2 text-xs font-black uppercase tracking-widest transition-colors',
-            lang === l ? 'bg-[var(--brass)] text-[#1a1208]' : 'text-[var(--mute)] hover:text-[var(--ink)]',
+            'cut cut-sm min-w-[38px] px-2 text-xs font-bold transition-colors',
+            lang === l
+              ? 'bg-[image:var(--metal)] text-[#1a1208] shadow-[inset_0_1px_0_rgba(255,255,255,.5)]'
+              : 'text-[var(--mute)] hover:text-[var(--ink)]',
           )}
         >
-          {l}
+          {l === 'vi' ? 'VI' : 'EN'}
         </button>
       ))}
     </div>

@@ -1,8 +1,8 @@
 /**
  * Khu quản trị /#/admin – lazy-load, cần đăng nhập + role editor trở lên (SPECS 8).
- * Giai đoạn này: đăng nhập, chặn quyền, Dashboard. Các màn hình còn lại có khung điều hướng sẵn.
+ * Màn hình: Dashboard, Đề xuất, Nhân vật (+ Build editor), Build, Team, Thư viện, Danh mục, Patch, Lịch sử, Người dùng.
  */
-import { useEffect, useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent, type ReactNode } from 'react';
 import { Link, NavLink, Route, Routes } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { AFTER_LOGIN_KEY, useAuth } from '@/app/AuthProvider';
@@ -15,6 +15,13 @@ import { clearAuthRedirectError, takeAuthRedirectError } from '@/lib/authRedirec
 import { useLang } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { ProposalsScreen, SyncButton } from './sync';
+import { CharacterEditor, CharactersScreen } from './characters';
+import { BuildsScreen } from './builds';
+import { TeamsScreen } from './teams';
+import { LibraryScreen, LookupsScreen } from './library';
+import { PatchesScreen } from './patches';
+import { HistoryScreen } from './history';
+import { UsersScreen } from './users';
 
 const SCREENS = [
   { path: '', key: 'dashboard', admin: false },
@@ -199,7 +206,7 @@ function AdminShell() {
             <NavLink
               key={s.key}
               to={s.path ? `/admin/${s.path}` : '/admin'}
-              end
+              end={!s.path}
               className={({ isActive }) =>
                 cn(
                   'cut cut-sm flex min-h-[40px] shrink-0 items-center px-3 text-sm no-underline',
@@ -226,21 +233,29 @@ function AdminShell() {
         <Routes>
           <Route index element={<Dashboard />} />
           <Route path="proposals" element={<ProposalsScreen />} />
-          {SCREENS.filter((s) => s.path && s.key !== 'proposals').map((s) => (
-            <Route key={s.key} path={s.path} element={<ComingSoon title={t(`admin.${s.key}`)} />} />
-          ))}
+          <Route path="characters" element={<CharactersScreen />} />
+          <Route path="characters/:id" element={<CharacterEditor />} />
+          <Route path="builds" element={<BuildsScreen />} />
+          <Route path="teams" element={<TeamsScreen />} />
+          <Route path="library" element={<LibraryScreen />} />
+          <Route path="history" element={<HistoryScreen />} />
+          <Route path="lookups" element={<AdminOnly><LookupsScreen /></AdminOnly>} />
+          <Route path="patches" element={<AdminOnly><PatchesScreen /></AdminOnly>} />
+          <Route path="users" element={<AdminOnly><UsersScreen /></AdminOnly>} />
         </Routes>
       </main>
     </div>
   );
 }
 
-function ComingSoon({ title }: { title: string }) {
+function AdminOnly({ children }: { children: ReactNode }) {
   const { t } = useLang();
+  const { isAdmin } = useAuth();
+  if (isAdmin) return <>{children}</>;
   return (
     <div>
-      <h1 className="section-title">{title}</h1>
-      <p className="mt-2 text-[var(--mute)]">{t('admin.comingSoon')}</p>
+      <h1 className="section-title">{t('admin.noAccess')}</h1>
+      <p className="mt-2 text-[var(--mute)]">{t('admin.adminOnly')}</p>
     </div>
   );
 }

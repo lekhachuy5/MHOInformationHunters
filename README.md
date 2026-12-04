@@ -100,7 +100,15 @@ Lưu ý với cloud:
 
 ## Nút "Kiểm tra cập nhật" (AI đề xuất dữ liệu mới)
 
-Admin → Dashboard (hoặc *Đề xuất cập nhật*) có nút **Kiểm tra cập nhật**. Khi bấm:
+Admin → Dashboard (hoặc *Đề xuất cập nhật*) có khung **Kiểm tra cập nhật** với hai cách:
+
+**Cách mặc định – nhập tay, không tốn phí API**
+1. Bấm **Sao chép prompt** (prompt có sẵn danh sách nguồn + Adventurer + định dạng JSON).
+2. Dán vào Claude trên claude.ai (bật tìm kiếm web). Claude đọc các nguồn và trả về một khối ```json.
+3. Dán khối đó vào ô thứ 2 → **Tạo đề xuất**. Edge Function chạy ở chế độ `import`: bỏ qua bước đọc trang + gọi API,
+   nhưng vẫn áp đúng các quy tắc bên dưới (từ bước 3). Không cần `ANTHROPIC_API_KEY`, chỉ cần deploy function.
+
+**Cách tự động – Claude API (tính phí)**: liên kết "Hoặc chạy tự động bằng Claude API" ngay dưới nút. Khi bấm:
 
 1. Edge Function `sync-sources` đọc các nguồn được bật (`sources.attributes.sync = true`: bảng tier + trang build theo vũ khí của GameWith, tier AxeeTech).
 2. Claude API trích tier và build thành dữ liệu có cấu trúc, so với patch hiện tại.
@@ -117,7 +125,7 @@ AI không bao giờ tự sửa dữ liệu trên site. Nút có thời gian ch�
 ```bash
 npm run db:push                                         # migration 0008 (Cloud) – Docker: npx supabase db reset
 npm run db:types:linked                                 # cập nhật src/types/db.ts
-npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # khoá API từ console.anthropic.com
+npx supabase secrets set ANTHROPIC_API_KEY=sk-ant-...   # CHỈ cần cho cách tự động; khoá từ platform.claude.com/settings/keys
 npx supabase functions deploy sync-sources --use-api    # --use-api: không cần Docker
 ```
 
@@ -191,6 +199,36 @@ Visage "Kushala Daora's Tempest" được tạo trong thư viện với ghi chú
 
 ---
 
+## Cách admin sửa dữ liệu (patch nháp)
+
+- Bảng gắn patch (tier, kit, build, team) luôn sửa ở **patch đang làm** = patch nháp nếu có, nếu không là patch hiện tại.
+- Có nháp: sửa một mục thuộc patch đã publish → hệ thống tự **fork** sang nháp (RPC `fork_for_patch`); site công khai chỉ đổi khi **Publish** ở màn Patch. Xoá trong nháp = mục ngừng hiệu lực từ nháp.
+- Không có nháp: chỉ admin sửa thẳng dữ liệu đang hiện; editor cần admin tạo nháp trước.
+- Thư viện / danh mục / thông tin nhân vật / buddy không gắn patch – sửa là đổi ngay.
+- Ô "Lý do thay đổi" ở thanh lưu ghi vào Lịch sử; admin hoàn tác một thay đổi hoặc cả lần lưu ở màn Lịch sử.
+
+### Ảnh upload trong admin (migration 0009)
+
+```bash
+npm run db:push            # tạo bucket Storage "media", cột image_path, bảng character_skins, RPC list_media
+npm run db:types:linked    # cập nhật src/types/db.ts (tuỳ chọn – code đã gọi không kèm kiểu)
+```
+
+- **Thư viện:** vũ khí, giáp, visage, buddy có ô *Ảnh* – kéo thả hoặc chọn file; trình duyệt tự nén WebP (cắt vuông 320px) rồi tải lên bucket `media`.
+- **Nhân vật → tab Skin:** mỗi nhân vật nhiều skin (ảnh toàn thân ≤ 1600px + icon vuông tuỳ chọn). Skin **mặc định** là ảnh chính trên trang chủ, thẻ, hero; có từ 2 skin, trang nhân vật hiện ô chọn skin.
+- Chưa upload → site dùng ảnh tĩnh trong repo (`npm run images`) rồi tới huy hiệu hệ.
+- Supabase gói Free: 1 GB Storage – ảnh đã nén thường 50–300 KB/ảnh.
+
+### Edge Function cho màn Người dùng
+
+```bash
+npx supabase functions deploy invite-user --use-api   # mời qua email + xem email người dùng; không cần secret
+```
+
+Thêm URL site (local + GitHub Pages) vào *Authentication → URL Configuration → Redirect URLs* để link mời quay về đúng trang.
+
+---
+
 ## Production lần đầu
 
 Làm theo DOCUMENTATION mục 4.4, thay `mho-wiki` bằng `MHOInformationHunters`:
@@ -209,8 +247,8 @@ Làm theo DOCUMENTATION mục 4.4, thay `mho-wiki` bằng `MHOInformationHunters
 - [x] 2 – Audit, RLS, RPC (fork/publish/save/revert); test pgTAP
 - [x] 3 – UI kit Guild × HUD; trang chủ; trang nhân vật 5 tab
 - [x] 4 – i18n VI/EN, chọn patch, trang thay đổi patch
-- [~] 5 – Auth + khung admin + Dashboard + **Kiểm tra cập nhật / duyệt đề xuất** (chưa có form Nhân vật / Build editor)
-- [ ] 6 – Admin: Team, Thư viện, Danh mục, Patch, Lịch sử + hoàn tác, Người dùng
+- [x] 5 – Auth + khung admin + Dashboard + Kiểm tra cập nhật / duyệt đề xuất + form Nhân vật (Thông tin, Tier, Kit, Builds, Buddy, Lịch sử) + Build editor (`save_build`)
+- [x] 6 – Admin: Team (`save_team`), Thư viện, Danh mục, Patch (nháp / sửa nhanh tier / so sánh / publish), Lịch sử + hoàn tác, Người dùng (mời qua Edge Function `invite-user`)
 - [~] 7 – Workflows đã viết; chưa chạy trên production
 - [ ] 8 – Ảnh, dịch `en`, âm thanh UI
 
