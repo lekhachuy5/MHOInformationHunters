@@ -11,7 +11,9 @@ jobs:
       - uses: actions/checkout@v4
       - uses: supabase/setup-cli@v1
         with:
-          version: latest
+          # Ghim cùng phiên bản với devDependency "supabase" trong package.json – bản "latest" (v3)
+          # đổi mặc định: db push nhắm stack local thay vì dự án đã link.
+          version: 2.122.1
       - run: supabase db start
       - run: supabase db reset   # chạy migrations + seed.sql (test dựa vào seed)
       - run: supabase db lint --level error
