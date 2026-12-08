@@ -219,6 +219,17 @@ npm run db:types:linked    # cập nhật src/types/db.ts (tuỳ chọn – code
 - Chưa upload → site dùng ảnh tĩnh trong repo (`npm run images`) rồi tới huy hiệu hệ.
 - Supabase gói Free: 1 GB Storage – ảnh đã nén thường 50–300 KB/ảnh.
 
+### Banner nền & ảnh động (migration 0011)
+
+```bash
+npm run db:push            # mở bucket cho GIF/APNG/MP4/WebM (≤ 20 MB), list_media trả thêm banners
+```
+
+- **Nhân vật → tab Skin & banner → Banner nền:** ảnh tĩnh (nén WebP ≤ 2400px), GIF / WebP động / APNG (≤ 8 MB, giữ nguyên) hoặc video MP4/WebM (≤ 20 MB, không tiếng, lặp). Thanh trượt chỉnh tiêu điểm ngang/dọc và độ tối lớp phủ; xem trước khung 21:9.
+- Banner hiện sau ảnh nhân vật ở hero trang chủ và trang chi tiết. Video tắt tiếng, phát lặp; người dùng bật *giảm chuyển động* sẽ thấy khung đứng yên.
+- Ảnh skin và icon nay nhận cả ảnh động (GIF/WebP động/APNG) – tải lên nguyên bản, không nén.
+- Ảnh động/video nặng hơn nhiều: nên giữ GIF < 3 MB, video 5–10 giây 720p.
+
 ### Edge Function cho màn Người dùng
 
 ```bash

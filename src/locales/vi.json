@@ -64,7 +64,8 @@
     "skill": "Skill",
     "team": "Đội hình",
     "equip": "Trang bị",
-    "visage": "Visage"
+    "visage": "Visage",
+    "skins": "Skin"
   },
   "character": {
     "tier": "Tier",
@@ -242,5 +243,13 @@
     "topTier": "Đầu bảng meta",
     "patch": "Patch đang xem",
     "about": "Giới thiệu"
+  },
+  "rail": {
+    "more": "+{{count}} Adventurer khác – gõ tên hoặc lọc để tìm.",
+    "all": "Xem tất cả"
+  },
+  "skins": {
+    "none": "Chưa có skin nào cho nhân vật này.",
+    "default": "Mặc định"
   }
 }

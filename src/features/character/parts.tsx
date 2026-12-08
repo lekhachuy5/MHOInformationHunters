@@ -1,64 +1,21 @@
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion, useReducedMotion } from 'motion/react';
-import { useCharacters, usePrefetchProfile } from '@/api/queries';
 import type { Build, CharacterProfile } from '@/api/types';
 import { CharacterArt } from '@/components/CharacterArt';
 import { ElementCrest } from '@/components/ElementCrest';
 import { EmberField } from '@/components/EmberField';
-import { InferredBadge, TierBadge } from '@/components/badges';
-import { Skeleton } from '@/components/feedback';
+import { InferredBadge } from '@/components/badges';
 import { useLang } from '@/lib/i18n';
-import { useSkins } from '@/lib/images';
+import { useBanner, useSkins } from '@/lib/images';
+import { HeroBackdrop, HeroScrim } from '@/components/HeroBackdrop';
 import { cn, elementVars } from '@/lib/cn';
 
-export const TABS = ['build', 'skill', 'team', 'equip', 'visage'] as const;
+export const TABS = ['build', 'skill', 'team', 'equip', 'visage', 'skins'] as const;
 export type TabKey = (typeof TABS)[number];
 
-// ---------------------------------------------------------------------------
-// CharacterRail – danh sách nhân vật bên trái (dọc ≥960px, cuộn ngang < 960px)
-// ---------------------------------------------------------------------------
-export function CharacterRail({ active }: { active: string }) {
-  const { data, isLoading } = useCharacters();
-  const prefetch = usePrefetchProfile();
-  return (
-    <nav
-      aria-label="Adventurers"
-      className="scroll-thin sticky top-[65px] z-30 -mx-4 border-b border-[var(--line-soft)] bg-[color-mix(in_srgb,var(--bar)_94%,transparent)] px-4 backdrop-blur-md lg:top-[89px] lg:mx-0 lg:max-h-[calc(100dvh-7rem)] lg:overflow-y-auto lg:border-0 lg:bg-transparent lg:px-0 lg:backdrop-blur-none"
-    >
-      <p className="label mb-3 hidden lg:block">Adventurers</p>
-      <ul className="no-scrollbar flex gap-1 overflow-x-auto py-2 lg:flex-col lg:gap-0 lg:overflow-visible lg:py-0">
-        {isLoading &&
-          Array.from({ length: 8 }, (_, i) => (
-            <li key={i}>
-              <Skeleton className="h-11 w-32 lg:w-full" />
-            </li>
-          ))}
-        {data?.map((c) => {
-          const on = c.slug === active;
-          return (
-            <li key={c.slug} className="shrink-0">
-              <Link
-                to={`/c/${c.slug}`}
-                onMouseEnter={() => void prefetch(c.slug)}
-                aria-current={on ? 'page' : undefined}
-                className={cn(
-                  'relative flex min-h-[44px] items-center gap-2.5 px-3 text-[13px] font-semibold no-underline transition-colors',
-                  on ? 'bg-[var(--surface-2)] text-white' : 'text-[var(--ink-soft)] hover:bg-[var(--surface)] hover:text-white',
-                )}
-              >
-                {on && <span className="absolute inset-x-2 bottom-0 h-[3px] bg-[var(--accent)] lg:inset-x-auto lg:inset-y-0 lg:left-0 lg:h-auto lg:w-[3px]" aria-hidden />}
-                <ElementCrest element={c.element} color={c.element_color} light={c.element_color_light} size={20} />
-                <span className="flex-1 whitespace-nowrap">{c.name}</span>
-                <TierBadge tier={c.tier} color={c.tier_color} size="sm" className="hidden lg:inline-flex" />
-              </Link>
-            </li>
-          );
-        })}
-      </ul>
-    </nav>
-  );
-}
+// CharacterRail – xem rail.tsx (tìm kiếm + lọc + tối đa 10 nhân vật)
+export { CharacterRail } from './rail';
 
 // ---------------------------------------------------------------------------
 // HeroBanner – tràn viền: key art bên phải, tên in hoa cỡ lớn, thông số, nút trước/sau
@@ -70,6 +27,7 @@ export function HeroBanner({ profile, tab }: { profile: CharacterProfile; tab: T
   const skins = useSkins(c.slug);
   const [skinIdx, setSkinIdx] = useState(0);
   const skin = skins[skinIdx] ?? skins[0];
+  const banner = useBanner(c.slug);
 
   const lastChange = profile.last_change
     ? new Date(profile.last_change.at).toLocaleDateString(lang === 'vi' ? 'vi-VN' : 'en-GB')
@@ -96,6 +54,7 @@ export function HeroBanner({ profile, tab }: { profile: CharacterProfile; tab: T
   return (
     <section className="relative overflow-hidden">
       <div className="absolute inset-0">
+        {banner && <HeroBackdrop banner={banner} color={c.element.color} />}
         <CharacterArt
           slug={c.slug}
           name={c.name}
@@ -103,13 +62,13 @@ export function HeroBanner({ profile, tab }: { profile: CharacterProfile; tab: T
           color={c.element.color}
           light={c.element.color_light}
           variant="hero"
+          bare={Boolean(banner)}
           srcOverride={skin?.image}
           frameOverride={skin?.frame?.hero}
           className="absolute inset-0 opacity-60 [--art-shift:22%] lg:left-[35%] lg:opacity-100 lg:[--art-shift:0%] lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
         />
         <EmberField element={c.element.slug} color={c.element.color} light={c.element.color_light} className="absolute inset-0" />
-        <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--bg)_0%,color-mix(in_srgb,var(--bg)_90%,transparent)_34%,transparent_72%)]" />
-        <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--bg)_0%,transparent_50%)]" />
+        <HeroScrim banner={banner} />
       </div>
 
       <div className="relative mx-auto flex min-h-[460px] max-w-page flex-col justify-end px-4 pb-10 pt-16 sm:px-5 lg:min-h-[520px] lg:pb-12">
@@ -216,6 +175,7 @@ const TAB_ICONS: Record<TabKey, string> = {
   team: 'M8 11a3 3 0 1 0 0-6 3 3 0 0 0 0 6zm8 0a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM2 20c0-3 3-5 6-5s6 2 6 5M14 15c3 0 8 1 8 5',
   equip: 'M12 3 4 6v6c0 5 4 8 8 9 4-1 8-4 8-9V6z',
   visage: 'M12 2 21 7v10l-9 5-9-5V7z',
+  skins: 'M8 3 4 5v5l3-1v11h10V9l3 1V5l-4-2c0 2-1.8 3-4 3S8 5 8 3z',
 };
 
 export function TabBar({ slug, active, query }: { slug: string; active: TabKey; query: string }) {

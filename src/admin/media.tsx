@@ -3,6 +3,8 @@
  * Ảnh được nén ngay trong trình duyệt trước khi gửi (giống `npm run images`):
  *  - portrait: giữ tỉ lệ, cạnh dài ≤ 1600px, WebP q0.82
  *  - square:   cắt vuông giữa ảnh, 320px, WebP q0.85 (icon, vũ khí, giáp, visage, buddy)
+ *  - banner:   giữ tỉ lệ, rộng ≤ 2400px / cao ≤ 1600px, WebP q0.82
+ * Ảnh động (GIF, WebP động, APNG) và video (MP4, WebM) được tải lên NGUYÊN BẢN – nén lại bằng canvas sẽ mất chuyển động.
  * Tên file có dấu thời gian → đổi ảnh không bị CDN giữ bản cũ.
  */
 import { useRef, useState, type DragEvent } from 'react';
@@ -10,7 +12,27 @@ import { MEDIA_BUCKET, mediaUrl } from '@/lib/images';
 import { cn } from '@/lib/cn';
 import { errorText, sb, slugify, useA } from './ui';
 
-export type ImageMode = 'portrait' | 'square';
+export type ImageMode = 'portrait' | 'square' | 'banner';
+export type MediaKind = 'static' | 'animated' | 'video';
+
+const MB = 1024 * 1024;
+const LIMITS = { animated: 8 * MB, video: 20 * MB };
+
+/** Nhận biết file động: GIF, WebP có cờ ANIM, PNG có chunk acTL (APNG); video theo MIME. */
+export async function detectKind(file: File): Promise<MediaKind> {
+  if (file.type.startsWith('video/')) return 'video';
+  if (file.type === 'image/gif') return 'animated';
+  const head = new Uint8Array(await file.slice(0, 256 * 1024).arrayBuffer());
+  const ascii = (i: number, n: number) => String.fromCharCode(...head.slice(i, i + n));
+  if (ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP' && ascii(12, 4) === 'VP8X') return (head[20]! & 0x02) !== 0 ? 'animated' : 'static';
+  if (head[0] === 0x89 && ascii(1, 3) === 'PNG') {
+    for (let i = 8; i < head.length - 8; i++) {
+      if (head[i] === 0x61 && ascii(i, 4) === 'acTL') return 'animated';
+      if (head[i] === 0x49 && ascii(i, 4) === 'IDAT') break;
+    }
+  }
+  return 'static';
+}
 
 async function encode(canvas: HTMLCanvasElement, quality: number): Promise<{ blob: Blob; type: string }> {
   const webp = await new Promise<Blob | null>((r) => canvas.toBlob(r, 'image/webp', quality));
@@ -27,7 +49,12 @@ export async function processImage(file: File, mode: ImageMode): Promise<{ blob:
   const canvas = document.createElement('canvas');
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Không tạo được canvas');
-  if (mode === 'portrait') {
+  if (mode === 'banner') {
+    const scale = Math.min(1, 2400 / bitmap.width, 1600 / bitmap.height);
+    canvas.width = Math.round(bitmap.width * scale);
+    canvas.height = Math.round(bitmap.height * scale);
+    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
+  } else if (mode === 'portrait') {
     const scale = Math.min(1, 1600 / Math.max(bitmap.width, bitmap.height));
     canvas.width = Math.round(bitmap.width * scale);
     canvas.height = Math.round(bitmap.height * scale);
@@ -40,21 +67,53 @@ export async function processImage(file: File, mode: ImageMode): Promise<{ blob:
     ctx.drawImage(bitmap, (bitmap.width - side) / 2, (bitmap.height - side) / 2, side, side, 0, 0, size, size);
   }
   bitmap.close();
-  const { blob, type } = await encode(canvas, mode === 'portrait' ? 0.82 : 0.85);
+  const { blob, type } = await encode(canvas, mode === 'square' ? 0.85 : 0.82);
   return { blob, type, width: canvas.width, height: canvas.height };
 }
 
-export async function uploadImage(file: File, folder: string, name: string, mode: ImageMode): Promise<string> {
-  const { blob, type } = await processImage(file, mode);
-  const ext = type === 'image/webp' ? 'webp' : 'png';
-  const path = `${folder}/${slugify(name) || 'image'}-${Date.now().toString(36)}.${ext}`;
+const EXT: Record<string, string> = { 'image/webp': 'webp', 'image/png': 'png', 'image/apng': 'png', 'image/jpeg': 'jpg', 'image/gif': 'gif', 'video/mp4': 'mp4', 'video/webm': 'webm' };
+
+/**
+ * Tải một file lên bucket media. Ảnh tĩnh → nén theo mode; ảnh động / video → giữ nguyên (nếu được phép).
+ * Trả đường dẫn trong bucket và loại file.
+ */
+export async function uploadMedia(
+  file: File,
+  folder: string,
+  name: string,
+  mode: ImageMode,
+  opts: { allowAnimated?: boolean; allowVideo?: boolean } = {},
+): Promise<{ path: string; kind: MediaKind }> {
+  const kind = await detectKind(file);
+  let blob: Blob = file;
+  let type = file.type;
+  if (kind === 'video') {
+    if (!opts.allowVideo) throw new Error('Ô này không nhận video');
+    if (!['video/mp4', 'video/webm'].includes(type)) throw new Error('Video phải là MP4 hoặc WebM');
+    if (file.size > LIMITS.video) throw new Error('Video tối đa 20 MB – nên cắt còn 5–10 giây lặp');
+  } else if (kind === 'animated' && opts.allowAnimated) {
+    if (file.size > LIMITS.animated) throw new Error('Ảnh động tối đa 8 MB – thử WebP động hoặc video MP4 (nhẹ hơn GIF nhiều)');
+    if (type === 'image/png') type = 'image/apng';
+  } else {
+    // Ảnh tĩnh (hoặc ảnh động ở ô không nhận ảnh động → lấy khung đầu)
+    const out = await processImage(file, mode);
+    blob = out.blob;
+    type = out.type;
+  }
+  const path = `${folder}/${slugify(name) || 'image'}-${Date.now().toString(36)}.${EXT[type] ?? 'bin'}`;
   const { error } = await sb.storage.from(MEDIA_BUCKET).upload(path, blob, { contentType: type, cacheControl: '31536000', upsert: false });
   if (error) {
     if (/bucket not found/i.test(error.message)) throw new Error('Chưa có bucket "media" – chạy migration 0009 (npx supabase db push).');
+    if (/mime type|not supported/i.test(error.message)) throw new Error('Bucket chưa nhận loại file này – chạy migration 0011 (npx supabase db push).');
     throw error;
   }
-  return path;
+  return { path, kind };
 }
+
+export async function uploadImage(file: File, folder: string, name: string, mode: ImageMode, allowAnimated = false): Promise<string> {
+  return (await uploadMedia(file, folder, name, mode, { allowAnimated })).path;
+}
+
 
 /** Xoá file cũ (không chặn nếu lỗi – file mồ côi chỉ tốn dung lượng). */
 export async function removeImage(path: string | null | undefined) {
@@ -62,7 +121,7 @@ export async function removeImage(path: string | null | undefined) {
   await sb.storage.from(MEDIA_BUCKET).remove([path]);
 }
 
-export function ImageUpload({ value, onChange, folder, name, mode = 'square', label, hint, disabled }: {
+export function ImageUpload({ value, onChange, folder, name, mode = 'square', label, hint, disabled, allowAnimated = false }: {
   value: string | null;
   onChange: (path: string | null) => void;
   folder: string;
@@ -72,6 +131,8 @@ export function ImageUpload({ value, onChange, folder, name, mode = 'square', la
   label?: string;
   hint?: string;
   disabled?: boolean;
+  /** Nhận GIF / WebP động / APNG và giữ nguyên chuyển động */
+  allowAnimated?: boolean;
 }) {
   const { a } = useA();
   const input = useRef<HTMLInputElement>(null);
@@ -85,7 +146,7 @@ export function ImageUpload({ value, onChange, folder, name, mode = 'square', la
     setBusy(true);
     setErr(null);
     try {
-      onChange(await uploadImage(file, folder, name, mode));
+      onChange(await uploadImage(file, folder, name, mode, allowAnimated));
     } catch (e) {
       setErr(errorText(e));
     } finally {
@@ -142,10 +203,11 @@ export function ImageUpload({ value, onChange, folder, name, mode = 'square', la
               (mode === 'portrait'
                 ? a('Kéo thả hoặc chọn ảnh. Tự nén WebP, cạnh dài ≤ 1600px. Nên dùng ảnh đã tách nền.', 'Drop or choose. Auto WebP, long side ≤ 1600px. Transparent background works best.')
                 : a('Kéo thả hoặc chọn ảnh. Tự cắt vuông 320px, nén WebP.', 'Drop or choose. Auto square crop 320px, WebP.'))}
+            {allowAnimated && ` ${a('Ảnh động (GIF, WebP động, APNG ≤ 8 MB) được giữ nguyên chuyển động.', 'Animated images (GIF, animated WebP, APNG ≤ 8 MB) keep their motion.')}`}
           </p>
           {err && <p className="mt-1 text-[11px] text-[#ffb3c0]">{err}</p>}
         </div>
-        <input ref={input} type="file" accept="image/png,image/jpeg,image/webp" className="hidden" onChange={(e) => void handle(e.target.files?.[0])} />
+        <input ref={input} type="file" accept={allowAnimated ? 'image/png,image/jpeg,image/webp,image/gif' : 'image/png,image/jpeg,image/webp'} className="hidden" onChange={(e) => void handle(e.target.files?.[0])} />
       </div>
     </div>
   );

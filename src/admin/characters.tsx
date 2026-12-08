@@ -30,7 +30,8 @@ import {
 } from './data';
 import { BuildsTab } from './builds';
 import { HistoryList } from './history';
-import { ImageUpload, removeImage } from './media';
+import { ImageUpload, removeImage, uploadMedia } from './media';
+import { DEFAULT_DIM, DEFAULT_FADE, HeroBackdrop, HeroScrim } from '@/components/HeroBackdrop';
 import { DEFAULT_FRAMES, mediaUrl, type Frame, type FrameVariant } from '@/lib/images';
 import { CharacterArt } from '@/components/CharacterArt';
 import {
@@ -101,7 +102,7 @@ export function CharactersScreen() {
     delete (rest as Record<string, unknown>).updated_by;
     const { data, error: err } = await sb
       .from('characters')
-      .insert({ ...rest, name, slug: slugify(name), is_hidden: true })
+      .insert({ ...rest, name, slug: slugify(name), is_hidden: true, attributes: { ...c.attributes, banner: undefined } })
       .select('id')
       .single();
     setBusy(null);
@@ -221,7 +222,7 @@ export function CharacterEditor() {
           onChange={setTab}
           items={[
             { key: 'info', label: a('Thông tin', 'Info') },
-            { key: 'skins', label: 'Skin' },
+            { key: 'skins', label: a('Skin & banner', 'Skins & banner') },
             { key: 'tier', label: a('Tier theo patch', 'Tier by patch') },
             { key: 'kit', label: 'Kit' },
             { key: 'builds', label: 'Builds' },
@@ -870,6 +871,7 @@ function SkinsTab({ character }: { character: CharacterRow }) {
   const rows = q.data ?? [];
   return (
     <div className="space-y-4">
+      <BannerPanel key={character.updated_at} character={character} />
       <Notice>
         {a(
           'Skin mặc định là ảnh chính của nhân vật ở trang chủ, thẻ và hero. Có từ 2 skin trở lên, trang nhân vật hiện ô chọn skin. Chưa có skin nào → site dùng ảnh trong repo (nếu có) hoặc huy hiệu hệ.',
@@ -988,7 +990,7 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
         </Field>
       </div>
       <div className="mt-4 grid gap-4 lg:grid-cols-2">
-        <ImageUpload label={`${a('Ảnh toàn thân', 'Full-body image')} *`} value={image} onChange={setImage} folder={`characters/${character.slug}`} name={fileName} mode="portrait" />
+        <ImageUpload label={`${a('Ảnh toàn thân', 'Full-body image')} *`} value={image} onChange={setImage} folder={`characters/${character.slug}`} name={fileName} mode="portrait" allowAnimated />
         <ImageUpload
           label={a('Ảnh vuông (icon, tuỳ chọn)', 'Square icon (optional)')}
           hint={a('Dùng cho thẻ nhỏ, ô tìm kiếm. Bỏ trống thì site cắt từ ảnh toàn thân.', 'Used for small cards and search. Leave empty to crop from the full-body image.')}
@@ -997,6 +999,7 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
           folder={`characters/${character.slug}`}
           name={`${fileName}-icon`}
           mode="square"
+          allowAnimated
         />
       </div>
       {image && (
@@ -1018,6 +1021,146 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
   );
 }
 
+// ---------------------------------------------------------------------------
+// Banner nền ở hero (ảnh tĩnh / ảnh động / video) – lưu vào characters.attributes.banner
+// ---------------------------------------------------------------------------
+interface BannerAttr {
+  path: string;
+  type: 'image' | 'video';
+  x?: number;
+  y?: number;
+  dim?: number;
+  fade?: number;
+}
+
+function BannerPanel({ character }: { character: CharacterRow }) {
+  const { a } = useA();
+  const { data: lk } = useLookups();
+  const invalidate = useInvalidateAdmin();
+  const el = lk?.elements.find((e) => e.id === character.element_id);
+  const initial = (character.attributes?.banner as BannerAttr | undefined) ?? null;
+  const [b, setB] = useState<BannerAttr | null>(initial);
+  const [busy, setBusy] = useState<'upload' | 'save' | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const [saved, setSaved] = useState(false);
+  const dirty = JSON.stringify(b) !== JSON.stringify(initial);
+
+  const onFile = async (file: File | undefined) => {
+    if (!file) return;
+    setBusy('upload');
+    setErr(null);
+    try {
+      // Ảnh vừa tải mà chưa lưu → xoá trước khi thay bằng ảnh mới
+      if (b && b.path !== initial?.path) void removeImage(b.path);
+      const { path, kind } = await uploadMedia(file, `characters/${character.slug}`, `${character.slug}-banner`, 'banner', { allowAnimated: true, allowVideo: true });
+      setB({ path, type: kind === 'video' ? 'video' : 'image', x: b?.x ?? 50, y: b?.y ?? 50, dim: b?.dim ?? DEFAULT_DIM, fade: b?.fade ?? DEFAULT_FADE });
+      setSaved(false);
+    } catch (e) {
+      setErr(errorText(e));
+    } finally {
+      setBusy(null);
+    }
+  };
+
+  const save = async () => {
+    setBusy('save');
+    setErr(null);
+    const attributes = { ...(character.attributes ?? {}), banner: b ?? undefined };
+    const { data, error } = await withReason(a('đổi banner nền', 'change banner'), async () =>
+      await sb.from('characters').update({ attributes }).eq('id', character.id).eq('updated_at', character.updated_at).select('id'),
+    );
+    setBusy(null);
+    if (error) return setErr(errorText(error));
+    if (!data?.length) return setErr(a('Nhân vật vừa được sửa ở nơi khác. Tải lại trang rồi thử lại.', 'This character changed elsewhere. Reload and try again.'));
+    if (initial && initial.path !== b?.path) void removeImage(initial.path);
+    setSaved(true);
+    invalidate('characters', 'skins');
+  };
+
+  const discard = () => {
+    if (b && b.path !== initial?.path) void removeImage(b.path);
+    setB(initial);
+  };
+
+  const sliders: { k: 'x' | 'y' | 'dim' | 'fade'; label: string; min: number; max: number; def: number }[] = [
+    { k: 'x', label: a('Lấy nét ngang', 'Focus X'), min: 0, max: 100, def: 50 },
+    { k: 'y', label: a('Lấy nét dọc', 'Focus Y'), min: 0, max: 100, def: 50 },
+    { k: 'dim', label: a('Tối toàn khung', 'Darken whole banner'), min: 0, max: 80, def: DEFAULT_DIM },
+    { k: 'fade', label: a('Tối sau chữ (bên trái)', 'Darken behind text (left)'), min: 0, max: 90, def: DEFAULT_FADE },
+  ];
+
+  return (
+    <Panel title={a('Banner nền ở hero', 'Hero background banner')}>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_280px]">
+        {/* Xem trước gần giống hero trên site: banner phủ toàn khung, nhân vật bên phải, chữ bên trái */}
+        <div className="relative aspect-[21/9] w-full overflow-hidden bg-[var(--bg)]">
+          {b ? (
+            <HeroBackdrop banner={{ ...b, url: mediaUrl(b.path)! }} color={el?.color ?? '#8a7a62'} />
+          ) : (
+            <div className="absolute inset-0 grid place-items-center text-[12px] text-[var(--mute)]">{a('Chưa có banner – hero dùng nền màu hệ', 'No banner – the hero uses the element color')}</div>
+          )}
+          <CharacterArt
+            slug={character.slug}
+            name={character.name}
+            element={el?.slug ?? 'all'}
+            color={el?.color ?? '#8a7a62'}
+            light={el?.color_light ?? '#e8c77a'}
+            variant="hero"
+            bare={Boolean(b)}
+            className="absolute inset-0 left-[35%] [mask-image:linear-gradient(90deg,transparent,black_30%)]"
+          />
+          <HeroScrim banner={b ? { ...b, url: '' } : null} />
+          <span className="absolute bottom-4 left-5 font-display text-[40px] font-extrabold uppercase leading-none text-white">{character.name}</span>
+          {b && <span className="tag absolute right-2 top-2">{b.type === 'video' ? 'Video' : a('Ảnh', 'Image')}</span>}
+        </div>
+
+        <div className="space-y-3">
+          <label className={cn('btn w-full cursor-pointer', busy && 'pointer-events-none opacity-60')}>
+            {busy === 'upload' ? a('Đang tải lên…', 'Uploading…') : b ? a('Đổi banner', 'Replace banner') : a('Chọn ảnh / video', 'Choose image / video')}
+            <input type="file" accept="image/png,image/jpeg,image/webp,image/gif,video/mp4,video/webm" className="hidden" onChange={(e) => { void onFile(e.target.files?.[0]); e.target.value = ''; }} />
+          </label>
+          <p className="text-[11px] leading-relaxed text-[var(--mute)]">
+            {a(
+              'Ảnh tĩnh tự nén WebP (rộng ≤ 2400px). Ảnh động GIF / WebP động ≤ 8 MB, video MP4 / WebM ≤ 20 MB được giữ nguyên – nên dùng video 5–10 giây lặp, ngang 16:9, không tiếng (site luôn tắt tiếng).',
+              'Static images are compressed to WebP (≤ 2400px wide). GIF / animated WebP ≤ 8 MB and MP4 / WebM ≤ 20 MB are kept as-is – a 5–10 s looping 16:9 clip works best (always muted on the site).',
+            )}
+          </p>
+          {b &&
+            sliders.map((sl) => (
+              <label key={sl.k} className="block text-[12px] text-[var(--ink-soft)]">
+                <span className="flex justify-between">
+                  {sl.label}
+                  <span className="tabular-nums text-[var(--mute)]">{b[sl.k] ?? sl.def}%</span>
+                </span>
+                <input
+                  type="range"
+                  min={sl.min}
+                  max={sl.max}
+                  value={b[sl.k] ?? sl.def}
+                  onChange={(e) => { setB({ ...b, [sl.k]: Number(e.target.value) }); setSaved(false); }}
+                  className="mt-1 w-full accent-[var(--accent)]"
+                />
+              </label>
+            ))}
+          {err && <Notice kind="error">{err}</Notice>}
+          <div className="flex flex-wrap items-center gap-2">
+            {b && (
+              <button type="button" className="min-h-[36px] px-2 text-[12px] font-semibold text-[#ff9aac] hover:underline" onClick={() => { setB(null); setSaved(false); }}>
+                {a('Gỡ banner', 'Remove banner')}
+              </button>
+            )}
+            {dirty && <SmallBtn onClick={discard}>{a('Huỷ', 'Discard')}</SmallBtn>}
+            <button type="button" className="btn btn-primary ml-auto min-h-[36px] px-4" disabled={!dirty || busy != null} onClick={() => void save()}>
+              {busy === 'save' ? a('Đang lưu…', 'Saving…') : a('Lưu banner', 'Save banner')}
+            </button>
+          </div>
+          {saved && !dirty && <p className="text-[12px] text-[#a8f0c6]">{a('Đã lưu – site cập nhật sau vài giây.', 'Saved – the site updates in a few seconds.')}</p>}
+        </div>
+      </div>
+    </Panel>
+  );
+}
+
 /** Căn khung ảnh toàn thân cho thẻ / hero / ô vai trò, xem trước trực tiếp. */
 function FrameEditor({ character, image, frame, onChange }: { character: CharacterRow; image: string; frame: FrameMap; onChange: (f: FrameMap) => void }) {
   const { a } = useA();
@@ -1031,7 +1174,7 @@ function FrameEditor({ character, image, frame, onChange }: { character: Charact
     delete next[v];
     onChange(next);
   };
-  const box = { card: 'aspect-[16/10] w-full max-w-sm', tile: 'aspect-[21/10] w-full max-w-md', hero: 'aspect-[16/10] w-full max-w-lg' }[v];
+  const box = { card: 'aspect-[16/10] w-full max-w-sm', tile: 'aspect-[21/10] w-full max-w-md', hero: 'aspect-[16/10] w-full max-w-lg', avatar: 'aspect-square w-40' }[v];
   const sliders: { k: keyof Frame; label: string; min: number; max: number; step: number; fmt: (n: number) => string }[] = [
     { k: 'scale', label: a('Phóng to', 'Zoom'), min: 0.6, max: 3, step: 0.05, fmt: (n) => `${Math.round(n * 100)}%` },
     { k: 'x', label: a('Dịch ngang', 'Horizontal'), min: -60, max: 60, step: 1, fmt: (n) => `${n}%` },
@@ -1041,14 +1184,14 @@ function FrameEditor({ character, image, frame, onChange }: { character: Charact
     <div className="border border-[var(--line-soft)] p-3">
       <div className="mb-3 flex flex-wrap items-center gap-2">
         <span className="text-[12px] font-semibold text-[var(--ink-soft)]">{a('Căn khung ảnh', 'Image framing')}</span>
-        {(['card', 'hero', 'tile'] as const).map((k) => (
+        {(['card', 'hero', 'tile', 'avatar'] as const).map((k) => (
           <button
             key={k}
             type="button"
             onClick={() => setV(k)}
             className={cn('min-h-[32px] px-3 text-[12px] font-bold uppercase tracking-[0.08em]', v === k ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-[var(--surface-2)] text-[var(--mute)] hover:text-white')}
           >
-            {k === 'card' ? a('Thẻ', 'Card') : k === 'hero' ? 'Hero' : a('Ô vai trò', 'Role tile')}
+            {k === 'card' ? a('Thẻ', 'Card') : k === 'hero' ? 'Hero' : k === 'tile' ? a('Ô vai trò', 'Role tile') : a('Ảnh đại diện', 'Avatar')}
             {frame[k] && ' •'}
           </button>
         ))}

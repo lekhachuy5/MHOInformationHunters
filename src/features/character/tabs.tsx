@@ -1,13 +1,15 @@
-import type { ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { useTeamsFor } from '@/api/queries';
 import type { Build, BuildArmorSlot, BuildVisageSlot, CharacterProfile, KitEntry, Team } from '@/api/types';
 import { ElementCrest } from '@/components/ElementCrest';
+import { CharacterAvatar } from '@/components/CharacterAvatar';
 import { InferredBadge, TierBadge } from '@/components/badges';
 import { EmptyState, ErrorState, Skeleton } from '@/components/feedback';
 import { SkillRow } from '@/components/SkillBar';
-import { useImage } from '@/lib/images';
+import { useImage, useSkins } from '@/lib/images';
+import { CharacterArt } from '@/components/CharacterArt';
 import { useLang } from '@/lib/i18n';
 import { cn, elementVars } from '@/lib/cn';
 import { SectionTitle } from './parts';
@@ -266,23 +268,39 @@ export function TeamSlot({ member, highlight }: { member: Team['members'][number
       </div>
     );
   }
+  const on = c.slug === highlight;
   return (
     <Link
       to={`/c/${c.slug}/team`}
       className={cn(
-        'cut cut-sm relative flex min-h-[96px] flex-col items-center justify-center gap-1 border p-2 text-center no-underline transition-colors',
-        c.slug === highlight ? 'border-[var(--el)] bg-[var(--surface-2)]' : 'border-[var(--line)] bg-[var(--surface)] hover:border-[var(--brass)]',
+        'group relative flex min-h-[132px] flex-col items-center justify-center gap-1.5 overflow-hidden p-3 text-center no-underline transition-colors',
+        on ? 'bg-[var(--surface-2)]' : 'bg-[var(--surface)] hover:bg-[var(--surface-2)]',
       )}
-      style={elementVars(c.element.color, c.element.color_light)}
+      style={{
+        ...elementVars(c.element.color, c.element.color_light),
+        // Viền màu hệ: luôn hiện để nhận biết hệ; nhân vật đang xem thì sáng hơn
+        boxShadow: on
+          ? 'inset 0 0 0 1px var(--el-light), 0 0 22px -8px var(--el)'
+          : 'inset 0 0 0 1px color-mix(in srgb, var(--el) 55%, transparent)',
+      }}
     >
-      {member.is_main && (
-        <span className="cut cut-sm absolute left-1 top-1 bg-[var(--brass)] px-1.5 text-[10px] font-black text-[#1a1208]">
-          {t('team.main')}
+      <span className="absolute inset-x-0 top-0 h-[3px] bg-[var(--el-light)]" aria-hidden />
+      {member.is_main && <span className="tag absolute left-0 top-[3px] h-5 px-1.5 text-[10px]">{t('team.main')}</span>}
+      <span className="relative mt-1">
+        <CharacterAvatar
+          slug={c.slug}
+          name={c.name}
+          element={c.element.slug}
+          color={c.element.color}
+          light={c.element.color_light}
+          className="h-16 w-16 shadow-[0_0_0_2px_var(--el-light),0_6px_18px_-6px_var(--el)] transition-transform duration-200 group-hover:scale-105"
+        />
+        <span className="absolute -bottom-2 -right-2">
+          <ElementCrest element={c.element.slug} size={22} />
         </span>
-      )}
-      <ElementCrest element={c.element.slug} size={36} />
-      <span className="text-sm font-bold text-[var(--ink-strong)]">{c.name}</span>
-      <span className="text-[11px] text-[var(--mute)]">{c.class}</span>
+      </span>
+      <span className="mt-1 text-sm font-bold leading-tight text-[var(--ink-strong)]">{c.name}</span>
+      <span className="text-[11px] capitalize text-[var(--mute)]">{c.class}</span>
     </Link>
   );
 }
@@ -393,4 +411,91 @@ function BuddyThumb({ slug, name }: { slug: string; name: string }) {
   const img = useImage('buddies', slug);
   if (!img) return null;
   return <img src={img} alt={name} loading="lazy" className="h-12 w-12 shrink-0 object-cover" />;
+}
+
+// ===========================================================================
+// Tab Skin – sân khấu lớn + danh sách skin; chưa có skin → hướng dẫn
+// ===========================================================================
+export function SkinsTab({ profile }: { profile: CharacterProfile }) {
+  const { t, tt } = useLang();
+  const c = profile.character;
+  const skins = useSkins(c.slug);
+  const [idx, setIdx] = useState(0);
+  const skin = skins[idx] ?? skins[0];
+  if (!skin) return <EmptyState>{t('skins.none')}</EmptyState>;
+
+  return (
+    <motion.div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_300px]" variants={list} initial="hidden" animate="show">
+      {/* Sân khấu: hiện trọn người, không cắt */}
+      <motion.div variants={item} className="relative">
+        <CharacterArt
+          slug={c.slug}
+          name={`${c.name} – ${tt(skin.name)}`}
+          element={c.element.slug}
+          color={c.element.color}
+          light={c.element.color_light}
+          variant="hero"
+          srcOverride={skin.image}
+          frameOverride={{ scale: 0.94, x: 0, y: 3 }}
+          className="aspect-[4/5] w-full sm:aspect-[5/4] lg:aspect-[4/3]"
+        />
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 bg-[linear-gradient(0deg,rgba(10,6,24,.9),transparent)] px-5 pb-4 pt-16">
+          <div className="flex flex-wrap items-center gap-2">
+            <h2 className="text-[30px] leading-none text-white">{tt(skin.name)}</h2>
+            {skin.is_default && <span className="tag">{t('skins.default')}</span>}
+          </div>
+          {skin.obtain_note && <p className="mt-1.5 max-w-xl text-[14px] text-[var(--ink-soft)]">{tt(skin.obtain_note)}</p>}
+        </div>
+      </motion.div>
+
+      {/* Danh sách skin */}
+      <motion.div variants={item} className="plate">
+        <div className="plate-inner p-3">
+          <p className="label mb-2 px-1">
+            {t('tabs.skins')} <span className="tabular-nums">({skins.length})</span>
+          </p>
+          <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4 lg:grid-cols-1" role="radiogroup" aria-label={t('tabs.skins')}>
+            {skins.map((s, i) => {
+              const on = i === idx;
+              return (
+                <li key={s.slug}>
+                  <button
+                    type="button"
+                    role="radio"
+                    aria-checked={on}
+                    onClick={() => setIdx(i)}
+                    style={elementVars(c.element.color, c.element.color_light)}
+                    className={cn(
+                      'flex w-full flex-col items-center gap-2 p-2 text-left transition-colors lg:flex-row',
+                      on ? 'bg-[var(--surface-2)] shadow-[inset_0_0_0_1px_var(--accent)]' : 'hover:bg-[var(--surface-2)]',
+                    )}
+                  >
+                    {s.icon ? (
+                      <img src={s.icon} alt="" loading="lazy" className="h-14 w-14 shrink-0 object-cover shadow-[0_0_0_1.5px_var(--el-light)]" />
+                    ) : (
+                      <CharacterArt
+                        slug={c.slug}
+                        name={tt(s.name)}
+                        element={c.element.slug}
+                        color={c.element.color}
+                        light={c.element.color_light}
+                        variant="avatar"
+                        srcOverride={s.image}
+                        frameOverride={s.frame?.avatar}
+                        className="h-14 w-14 shrink-0 shadow-[0_0_0_1.5px_var(--el-light)]"
+                      />
+                    )}
+                    <span className="min-w-0 flex-1 text-center lg:text-left">
+                      <span className={cn('block truncate text-[13px] font-semibold', on ? 'text-white' : 'text-[var(--ink-soft)]')}>{tt(s.name)}</span>
+                      {s.is_default && <span className="hidden text-[11px] text-[var(--accent)] lg:block">{t('skins.default')}</span>}
+                    </span>
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        </div>
+      </motion.div>
+    </motion.div>
+  );
 }

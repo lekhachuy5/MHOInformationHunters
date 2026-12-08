@@ -22,6 +22,7 @@ export function CharacterArt({
   className,
   srcOverride,
   frameOverride,
+  bare = false,
 }: {
   slug: string;
   name: string;
@@ -34,6 +35,8 @@ export function CharacterArt({
   srcOverride?: string | null;
   /** Khung thay thế (đi kèm srcOverride) */
   frameOverride?: Partial<Frame> | null;
+  /** Nền trong suốt (đã có banner phía sau) – chỉ giữ nhân vật + quầng sáng */
+  bare?: boolean;
 }) {
   const portrait = useImage('characters', slug, 'portrait');
   const skin = useSkins(slug)[0];
@@ -44,13 +47,13 @@ export function CharacterArt({
     <div
       className={cn('relative overflow-hidden', className)}
       style={{
-        background: `radial-gradient(80% 90% at 72% 28%, color-mix(in srgb, ${light} 42%, transparent), transparent 70%), linear-gradient(140deg, color-mix(in srgb, ${color} 85%, #130e24) 0%, color-mix(in srgb, ${color} 30%, #130e24) 55%, #130e24 100%)`,
+        background: bare ? undefined : `radial-gradient(80% 90% at 72% 28%, color-mix(in srgb, ${light} 42%, transparent), transparent 70%), linear-gradient(140deg, color-mix(in srgb, ${color} 85%, #130e24) 0%, color-mix(in srgb, ${color} 30%, #130e24) 55%, #130e24 100%)`,
       }}
       aria-hidden={src ? undefined : true}
     >
       {/* Vân sọc chéo rất mờ cho có chất liệu */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.06]"
+        className={cn('pointer-events-none absolute inset-0 opacity-[0.06]', bare && 'hidden')}
         style={{ background: 'repeating-linear-gradient(115deg, #fff 0 1px, transparent 1px 14px)' }}
       />
 
@@ -82,7 +85,7 @@ export function CharacterArt({
       ) : (
         <>
           {/* Huy hiệu lớn mờ tràn khung */}
-          <div className="pointer-events-none absolute -right-[12%] -top-[18%] w-[78%] opacity-[0.16] mix-blend-screen">
+          <div className={cn('pointer-events-none absolute -right-[12%] -top-[18%] w-[78%] opacity-[0.16] mix-blend-screen', variant === 'avatar' && 'hidden')}>
             <ElementCrest element={element} color={color} light={light} size={400} className="h-auto w-full" />
           </div>
           <div className="absolute inset-0 grid place-items-center">
@@ -90,8 +93,8 @@ export function CharacterArt({
               element={element}
               color={color}
               light={light}
-              size={variant === 'hero' ? 260 : variant === 'tile' ? 72 : 96}
-              className="drop-shadow-[0_12px_28px_rgba(0,0,0,.55)]"
+              size={variant === 'hero' ? 260 : variant === 'tile' ? 72 : variant === 'avatar' ? 34 : 96}
+              className={cn('drop-shadow-[0_12px_28px_rgba(0,0,0,.55)]', variant === 'avatar' && 'h-[64%] w-[64%] drop-shadow-[0_2px_4px_rgba(0,0,0,.5)]')}
             />
           </div>
         </>

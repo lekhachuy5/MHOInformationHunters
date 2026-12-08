@@ -26,11 +26,13 @@ export interface Frame {
   x: number;
   y: number;
 }
-export type FrameVariant = 'card' | 'hero' | 'tile';
+export type FrameVariant = 'card' | 'hero' | 'tile' | 'avatar';
 export const DEFAULT_FRAMES: Record<FrameVariant, Frame> = {
   card: { scale: 1.75, x: 0, y: -4 },
   tile: { scale: 1.75, x: 0, y: -4 },
   hero: { scale: 1.12, x: 0, y: -6 },
+  /** Ô vuông nhỏ (đội hình…): phóng to vào phần đầu */
+  avatar: { scale: 3, x: 0, y: -36 },
 };
 
 export interface Skin {
@@ -45,8 +47,23 @@ export interface Skin {
   frame?: Partial<Record<FrameVariant, Partial<Frame>>> | null;
 }
 
+/** Banner nền ở hero nhân vật (ảnh tĩnh, ảnh động hoặc video ngắn). */
+export interface Banner {
+  /** URL đầy đủ */
+  url: string;
+  type: 'image' | 'video';
+  /** Điểm lấy nét khi cắt khung (object-position), 0–100 */
+  x?: number;
+  y?: number;
+  /** Độ tối phủ lên (0–80) để chữ dễ đọc */
+  dim?: number;
+  /** Độ phủ tối phía bên trái (sau chữ), 0–90. Mặc định 45. */
+  fade?: number;
+}
+
 export interface MediaIndex {
   skins: Record<string, Skin[]>;
+  banners: Record<string, Banner>;
   weapons: Record<string, string>;
   armor: Record<string, string>;
   visages: Record<string, string>;
@@ -54,7 +71,7 @@ export interface MediaIndex {
 }
 
 const EMPTY: ImageManifest = { characters: {}, weapons: [], armor: [], visages: [], buddies: [] };
-const EMPTY_MEDIA: MediaIndex = { skins: {}, weapons: {}, armor: {}, visages: {}, buddies: {} };
+const EMPTY_MEDIA: MediaIndex = { skins: {}, banners: {}, weapons: {}, armor: {}, visages: {}, buddies: {} };
 const BASE = `${import.meta.env.BASE_URL}images`;
 export const MEDIA_BUCKET = 'media';
 
@@ -95,7 +112,8 @@ export function useMediaIndex() {
       if (error || !data) return EMPTY_MEDIA;
       const raw = { ...EMPTY_MEDIA, ...(data as Partial<Record<keyof MediaIndex, unknown>>) } as unknown as {
         skins: Record<string, RawSkin[]>;
-      } & Omit<MediaIndex, 'skins'>;
+        banners: Record<string, Omit<Banner, 'url'> & { path: string }>;
+      } & Omit<MediaIndex, 'skins' | 'banners'>;
       const map = (r: Record<string, string>) => Object.fromEntries(Object.entries(r).map(([k, v]) => [k, mediaUrl(v)!]));
       return {
         skins: Object.fromEntries(
@@ -103,6 +121,9 @@ export function useMediaIndex() {
             slug,
             list.map((s) => ({ ...s, image: mediaUrl(s.image)!, icon: mediaUrl(s.icon) })),
           ]),
+        ),
+        banners: Object.fromEntries(
+          Object.entries(raw.banners ?? {}).map(([slug, b]) => [slug, { ...b, url: mediaUrl(b.path)!, type: b.type === 'video' ? 'video' : 'image' } as Banner]),
         ),
         weapons: map(raw.weapons ?? {}),
         armor: map(raw.armor ?? {}),
@@ -144,4 +165,10 @@ export function useImage(kind: ImageKind, slug: string | null | undefined, varia
 export function useSkins(slug: string | null | undefined): Skin[] {
   const { data: media } = useMediaIndex();
   return (slug && media?.skins[slug]) || [];
+}
+
+/** Banner nền của một nhân vật (null nếu chưa có). */
+export function useBanner(slug: string | null | undefined): Banner | null {
+  const { data: media } = useMediaIndex();
+  return (slug && media?.banners[slug]) || null;
 }

@@ -64,7 +64,8 @@
     "skill": "Skills",
     "team": "Teams",
     "equip": "Gear",
-    "visage": "Visage"
+    "visage": "Visage",
+    "skins": "Skins"
   },
   "character": {
     "tier": "Tier",
@@ -242,5 +243,13 @@
     "topTier": "Top of the meta",
     "patch": "Viewing patch",
     "about": "About"
+  },
+  "rail": {
+    "more": "+{{count}} more – type a name or filter to find them.",
+    "all": "See all"
+  },
+  "skins": {
+    "none": "No skins for this Adventurer yet.",
+    "default": "Default"
   }
 }

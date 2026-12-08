@@ -6,7 +6,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/feedback';
 import { useLang } from '@/lib/i18n';
 import { elementVars } from '@/lib/cn';
 import { BuildSwitcher, CharacterRail, HeroBanner, TabBar, TABS, type TabKey } from './parts';
-import { BuildTab, EquipTab, SkillTab, TeamTab, VisageTab } from './tabs';
+import { BuildTab, EquipTab, SkillTab, SkinsTab, TeamTab, VisageTab } from './tabs';
 
 /** /#/c/:slug/:tab? – tab ∈ build | skill | team | equip | visage; ?b=<build-slug> chọn build. */
 export function CharacterPage() {
@@ -54,7 +54,7 @@ export function CharacterPage() {
             <>
               <TabBar slug={slug} active={activeTab} query={query} />
 
-              {activeTab !== 'team' && (
+              {activeTab !== 'team' && activeTab !== 'skins' && (
                 <div className="mt-5">
                   <BuildSwitcher
                     builds={builds}
@@ -85,6 +85,7 @@ export function CharacterPage() {
                   {activeTab === 'team' && <TeamTab slug={slug} />}
                   {activeTab === 'equip' && <EquipTab profile={profile} build={build} />}
                   {activeTab === 'visage' && <VisageTab build={build} />}
+                  {activeTab === 'skins' && <SkinsTab profile={profile} />}
                 </motion.div>
               </AnimatePresence>
             </>

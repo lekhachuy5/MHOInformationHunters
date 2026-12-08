@@ -5,6 +5,8 @@ import { useCharacters, usePatches } from '@/api/queries';
 import type { CharacterListItem } from '@/api/types';
 import { usePatch } from '@/app/PatchProvider';
 import { CharacterArt } from '@/components/CharacterArt';
+import { HeroBackdrop, HeroScrim } from '@/components/HeroBackdrop';
+import { useBanner } from '@/lib/images';
 import { CharacterCard } from '@/components/CharacterCard';
 import { ElementCrest } from '@/components/ElementCrest';
 import { PatchSelect } from '@/components/PatchSelect';
@@ -221,6 +223,7 @@ function HeroCarousel({ items }: { items: CharacterListItem[] }) {
   const [index, setIndex] = useState(0);
   const [paused, setPaused] = useState(false);
   const c = items[index % items.length]!;
+  const banner = useBanner(c.slug);
 
   useEffect(() => {
     if (reduce || paused || items.length < 2) return;
@@ -248,6 +251,7 @@ function HeroCarousel({ items }: { items: CharacterListItem[] }) {
           exit={{ opacity: 0 }}
           transition={{ duration: 0.6 }}
         >
+          {banner && <HeroBackdrop banner={banner} color={c.element_color} />}
           {/* Key art chiếm nửa phải, tràn ra sau chữ */}
           <CharacterArt
             slug={c.slug}
@@ -256,11 +260,11 @@ function HeroCarousel({ items }: { items: CharacterListItem[] }) {
             color={c.element_color}
             light={c.element_color_light}
             variant="hero"
+            bare={Boolean(banner)}
             className="absolute inset-0 opacity-60 [--art-shift:22%] lg:left-[38%] lg:opacity-100 lg:[--art-shift:0%] lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
           />
           {/* Lớp tối: trái → phải và dưới → trên để chữ luôn đọc được */}
-          <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--bg)_0%,color-mix(in_srgb,var(--bg)_88%,transparent)_30%,transparent_68%)]" />
-          <div className="absolute inset-0 bg-[linear-gradient(0deg,var(--bg)_0%,transparent_45%)]" />
+          <HeroScrim banner={banner} />
         </motion.div>
       </AnimatePresence>
 
