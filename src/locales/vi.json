@@ -2,7 +2,7 @@
   "app": {
     "name": "MHO Information Hunters",
     "tagline": "Build, skill, đội hình, trang bị và visage cho mọi Adventurer",
-    "footer": "Wiki cá nhân, không chính thức. Monster Hunter Outlanders và hình ảnh thuộc Capcom / TiMi Studio.",
+    "footer": "Tổng hợp tier, build, đội hình và trang bị Adventurer cho Monster Hunter Outlanders, cập nhật theo từng patch. Song ngữ Việt – Anh.",
     "notConfigured": "Chưa cấu hình Supabase",
     "notConfiguredHint": "Tạo .env.local từ .env.example và điền VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (in ra bởi `npx supabase start`).",
     "loadError": "Không tải được dữ liệu",
@@ -223,7 +223,10 @@
     "import": {
       "hint": "Nhờ Claude đọc các trang nguồn rồi dán kết quả vào đây. Hệ thống so với dữ liệu hiện tại và tạo đề xuất; web không đổi cho tới khi bạn duyệt.",
       "step1": "1. Sao chép prompt và dán vào Claude",
-      "step1Hint": "Prompt có sẵn {{count}} nguồn và danh sách Adventurer. Dùng Claude có bật tìm kiếm web để Claude đọc được các trang.",
+      "step1Hint": "Prompt gồm {{count}} nguồn đang chọn, danh sách Adventurer và các giá trị lấy từ Danh mục (tier, hệ, loại vũ khí, ô giáp). Dùng Claude có bật tìm kiếm web để Claude đọc được các trang.",
+      "sources": "Nguồn trong prompt ({{picked}}/{{total}}) – bấm để bỏ hoặc chọn lại",
+      "manageSources": "Thêm / sửa nguồn",
+      "noSources": "Chưa có nguồn nào bật \"Dùng khi Kiểm tra cập nhật\". Thêm nguồn ở Thư viện → Nguồn.",
       "copy": "Sao chép prompt",
       "copied": "Đã sao chép",
       "copyFailed": "Không sao chép được. Mở \"Xem prompt\" và chép tay.",
@@ -242,7 +245,10 @@
     "wiki": "Wiki",
     "topTier": "Đầu bảng meta",
     "patch": "Patch đang xem",
-    "about": "Giới thiệu"
+    "about": "Giới thiệu",
+    "disclaimer": "Dự án cá nhân, phi lợi nhuận, làm để tổng hợp thông tin cho người chơi. Không bán, không quảng cáo, không thu phí. Monster Hunter Outlanders, tên, hình ảnh và mọi tài sản trong game thuộc về Capcom và TiMi Studio Group; trang này không liên kết hay được họ bảo trợ. Dữ liệu tổng hợp từ nguồn công khai và được ghi nguồn.",
+    "removalAsk": "Chủ sở hữu nội dung muốn gỡ?",
+    "removal": "Gửi yêu cầu gỡ"
   },
   "rail": {
     "more": "+{{count}} Adventurer khác – gõ tên hoặc lọc để tìm.",

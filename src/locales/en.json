@@ -2,7 +2,7 @@
   "app": {
     "name": "MHO Information Hunters",
     "tagline": "Builds, skills, team comps, gear and visages for every Adventurer",
-    "footer": "Unofficial personal wiki. Monster Hunter Outlanders and its images belong to Capcom / TiMi Studio.",
+    "footer": "Adventurer tiers, builds, teams and gear for Monster Hunter Outlanders, tracked patch by patch. In Vietnamese and English.",
     "notConfigured": "Supabase is not configured",
     "notConfiguredHint": "Create .env.local from .env.example and fill VITE_SUPABASE_URL, VITE_SUPABASE_ANON_KEY (printed by `npx supabase start`).",
     "loadError": "Could not load data",
@@ -223,7 +223,10 @@
     "import": {
       "hint": "Ask Claude to read the source pages, then paste its answer here. It is compared with the current data to create proposals; nothing on the site changes until you approve.",
       "step1": "1. Copy the prompt and paste it into Claude",
-      "step1Hint": "The prompt includes {{count}} sources and the Adventurer list. Use Claude with web search on so it can read the pages.",
+      "step1Hint": "The prompt includes the {{count}} selected sources, the Adventurer list and values from Lookups (tiers, elements, weapon types, armor slots). Use Claude with web search on so it can read the pages.",
+      "sources": "Sources in the prompt ({{picked}}/{{total}}) – click to skip or include",
+      "manageSources": "Add / edit sources",
+      "noSources": "No source has \"Use in Check for updates\" turned on. Add one in Library → Sources.",
       "copy": "Copy prompt",
       "copied": "Copied",
       "copyFailed": "Could not copy. Open \"Show prompt\" and copy it by hand.",
@@ -242,7 +245,10 @@
     "wiki": "Wiki",
     "topTier": "Top of the meta",
     "patch": "Viewing patch",
-    "about": "About"
+    "about": "About",
+    "disclaimer": "A personal, non-profit project that gathers information for players. Nothing is sold, advertised or charged for. Monster Hunter Outlanders and all names, images and other game assets belong to Capcom and TiMi Studio Group; this site is not affiliated with or endorsed by them. Data is compiled from public sources and credited.",
+    "removalAsk": "Own content shown here?",
+    "removal": "Request removal"
   },
   "rail": {
     "more": "+{{count}} more – type a name or filter to find them.",

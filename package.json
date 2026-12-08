@@ -1,5 +1,6 @@
 {
   "name": "mho-information-hunters",
+  "license": "MIT",
   "private": true,
   "version": "0.1.0",
   "description": "MHOInformationHunters – wiki Adventurer cho Monster Hunter Outlanders (VI/EN)",

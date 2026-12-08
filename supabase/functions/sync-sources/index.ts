@@ -49,12 +49,30 @@ const MODEL = Deno.env.get('ANTHROPIC_MODEL') ?? 'claude-sonnet-5-5';
 const COOLDOWN_MIN = Number(Deno.env.get('SYNC_COOLDOWN_MINUTES') ?? '10');
 const MAX_PAGE_CHARS = 60_000;
 const CONCURRENCY = 3;
-/** Chỉ đề xuất build cho nhân vật ở tier này trở lên ("được đánh giá cao"). */
-const HIGH_TIERS = new Set(['SS', 'S', 'A']);
-const TIER_ORDER = ['SS', 'S', 'A', 'B', 'C'];
-const ELEMENTS = ['fire', 'water', 'thunder', 'ice', 'dragon'] as const;
-const WEAPON_TYPES = ['gs', 'ls', 'db', 'hammer', 'lance', 'cb', 'bow', 'hbg'] as const;
-const SLOTS = ['head', 'chest', 'arms', 'waist', 'legs'] as const;
+
+// Từ vựng hợp lệ (tier, hệ, loại vũ khí, ô giáp) lấy từ bảng Danh mục mỗi lần chạy – thêm mục mới
+// trong admin là function nhận ngay, không cần sửa code. Giá trị dưới đây chỉ là dự phòng khi đọc lỗi.
+let TIER_ORDER: string[] = ['SS', 'S', 'A', 'B', 'C'];
+/** Chỉ đề xuất build cho nhân vật ở 3 tier cao nhất ("được đánh giá cao"). */
+let HIGH_TIERS = new Set(TIER_ORDER.slice(0, 3));
+let ELEMENTS: string[] = ['fire', 'water', 'thunder', 'ice', 'dragon'];
+let WEAPON_TYPES: string[] = ['gs', 'ls', 'db', 'hammer', 'lance', 'cb', 'bow', 'hbg'];
+let SLOTS: string[] = ['head', 'chest', 'arms', 'waist', 'legs'];
+
+async function loadVocab(db: SupabaseClient) {
+  const read = async (table: string) => {
+    const { data, error } = await db.from(table).select('slug').order('sort');
+    return error || !data?.length ? null : (data as { slug: string }[]).map((x) => x.slug);
+  };
+  const [tiers, elements, weapons, slots] = await Promise.all([read('tiers'), read('elements'), read('weapon_types'), read('armor_slots')]);
+  if (tiers) {
+    TIER_ORDER = tiers.map((t) => t.toUpperCase());
+    HIGH_TIERS = new Set(TIER_ORDER.slice(0, 3));
+  }
+  if (elements) ELEMENTS = elements.filter((e) => e !== 'all'); // 'all' = mọi hệ, không phải hệ của build
+  if (weapons) WEAPON_TYPES = weapons;
+  if (slots) SLOTS = slots;
+}
 
 // ---------------------------------------------------------------------------
 // Kiểu dữ liệu
@@ -73,7 +91,7 @@ interface ExtractedBuild {
   when_to_use?: string;
   rationale?: string;
   weapon?: { name: string; type?: string; element?: string | null; element_value?: number | null; affinity?: number | null } | null;
-  armor?: Partial<Record<(typeof SLOTS)[number], string | null>>;
+  armor?: Partial<Record<string, string | null>>;
   skills: { name: string; level?: number | null; set?: boolean }[];
 }
 interface Extraction {
@@ -133,6 +151,8 @@ Deno.serve(async (req: Request) => {
     if (!anonKey || !serviceKey) return json({ error: 'Function không đọc được khoá Supabase (anon/publishable, service_role/secret)' }, 500);
     const body = (await req.json().catch(() => ({}))) as { mode?: string; results?: unknown };
     const importMode = body?.mode === 'import';
+    const db = createClient(url, serviceKey, { auth: { persistSession: false } });
+    await loadVocab(db);
     let imported: Map<string, Extraction> | null = null;
     if (importMode) {
       const parsed = parseImport(body.results);
@@ -151,8 +171,6 @@ Deno.serve(async (req: Request) => {
     const { data: isEditor, error: roleErr } = await userClient.rpc('is_editor');
     if (roleErr || !isEditor) return json({ error: 'Cần quyền editor để cập nhật dữ liệu' }, 403);
     const { data: userData } = await userClient.auth.getUser();
-
-    const db = createClient(url, serviceKey, { auth: { persistSession: false } });
 
     // Chống bấm liên tục
     const { data: last } = await db
@@ -414,7 +432,8 @@ function htmlToText(html: string): string {
 // ---------------------------------------------------------------------------
 const nullable = (schema: Record<string, unknown>) => ({ anyOf: [schema, { type: 'null' }] });
 
-const REPORT_TOOL = {
+/** Tạo lại mỗi lần gọi để enum (tier, hệ, vũ khí, ô giáp) khớp với Danh mục hiện tại. */
+const reportTool = () => ({
   name: 'report_page',
   description: 'Report the structured data found on one Monster Hunter Outlanders guide page.',
   input_schema: {
@@ -480,7 +499,7 @@ const REPORT_TOOL = {
     },
     required: ['tiers', 'builds'],
   },
-};
+});
 
 async function extract(apiKey: string, source: Source, text: string, characters: CharacterRow[]): Promise<Extraction> {
   const names = characters.map((c) => c.name).join(', ');
@@ -516,8 +535,8 @@ async function extract(apiKey: string, source: Source, text: string, characters:
     body: JSON.stringify({
       model: MODEL,
       max_tokens: 8000,
-      tools: [REPORT_TOOL],
-      tool_choice: { type: 'tool', name: REPORT_TOOL.name },
+      tools: [reportTool()],
+      tool_choice: { type: 'tool', name: 'report_page' },
       messages: [{ role: 'user', content: prompt }],
     }),
   });
@@ -561,7 +580,7 @@ function normalizeExtracted(b: ExtractedBuild): NormalBuild {
   return {
     name: b.name.trim(),
     target: b.target === 'radiant' ? 'radiant' : 'normal',
-    element: b.element && (ELEMENTS as readonly string[]).includes(b.element) ? b.element : null,
+    element: b.element && ELEMENTS.includes(b.element) ? b.element : null,
     when_to_use: b.when_to_use?.trim() || null,
     rationale: b.rationale?.trim() || null,
     weapon: b.weapon?.name ? { ...b.weapon, name: b.weapon.name.trim() } : null,
@@ -662,14 +681,14 @@ function parseImport(raw: unknown): Map<string, Extraction> | string {
         character,
         name,
         target: b.target === 'radiant' ? 'radiant' : 'normal',
-        element: ELEMENTS.includes(b.element as (typeof ELEMENTS)[number]) ? (b.element as string) : null,
+        element: ELEMENTS.includes(b.element as string) ? (b.element as string) : null,
         when_to_use: str(b.when_to_use),
         rationale: str(b.rationale),
         weapon: w && str(w.name)
           ? {
               name: str(w.name)!,
-              type: WEAPON_TYPES.includes(w.type as (typeof WEAPON_TYPES)[number]) ? (w.type as string) : undefined,
-              element: ELEMENTS.includes(w.element as (typeof ELEMENTS)[number]) ? (w.element as string) : null,
+              type: WEAPON_TYPES.includes(w.type as string) ? (w.type as string) : undefined,
+              element: ELEMENTS.includes(w.element as string) ? (w.element as string) : null,
               element_value: num(w.element_value),
               affinity: num(w.affinity),
             }

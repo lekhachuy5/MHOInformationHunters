@@ -5,6 +5,8 @@ import { usePatch } from '@/app/PatchProvider';
 import { useLang } from '@/lib/i18n';
 import { GuildMark } from './TopBar';
 
+const REMOVAL_URL = 'https://github.com/lekhachuy5/MHOInformationHunters/issues/new?template=content_removal.yml';
+
 /** Footer nhiều cột: thương hiệu + ghi chú bản quyền, liên kết wiki, nhân vật đầu bảng, patch đang xem. */
 export function Footer() {
   const { t } = useLang();
@@ -52,8 +54,22 @@ export function Footer() {
         </FooterCol>
       </div>
       <div className="border-t border-white/[0.06]">
-        <div className="mx-auto max-w-page px-4 py-5 text-[11px] uppercase tracking-[0.12em] text-[var(--mute)] sm:px-5">
-          MHO Information Hunters
+        <div className="mx-auto grid max-w-page gap-5 px-4 py-6 sm:px-5 lg:grid-cols-[minmax(0,1fr)_auto] lg:items-end lg:gap-12">
+          <p className="max-w-[78ch] text-[11.5px] leading-relaxed text-[var(--mute)]">{t('footer.disclaimer')}</p>
+          <div className="flex flex-col gap-2 text-[12px] lg:items-end lg:text-right">
+            <p className="text-[var(--mute)]">
+              {t('footer.removalAsk')}{' '}
+              <a
+                href={REMOVAL_URL}
+                target="_blank"
+                rel="noreferrer"
+                className="font-semibold text-[var(--ink-soft)] underline decoration-[rgba(255,198,41,0.55)] underline-offset-[3px] transition-colors hover:text-[var(--accent)]"
+              >
+                {t('footer.removal')}
+              </a>
+            </p>
+            <p className="text-[11px] uppercase tracking-[0.12em] text-[var(--mute)]">© {new Date().getFullYear()} MHO Information Hunters</p>
+          </div>
         </div>
       </div>
     </footer>

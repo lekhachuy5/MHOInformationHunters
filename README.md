@@ -2,6 +2,12 @@
 
 Wiki Adventurer cho **Monster Hunter Outlanders** – build, skill, đội hình, trang bị, visage; song ngữ Việt – Anh; dữ liệu gắn theo patch; trang admin có phân quyền và lịch sử thay đổi hoàn tác được.
 
+> **Disclaimer / Tuyên bố miễn trừ**
+>
+> This is a personal, non-profit fan project that only gathers information for players. It is not used for any commercial purpose – nothing is sold, advertised or charged for. *Monster Hunter Outlanders* and all related names, images and game assets are the property of Capcom Co., Ltd. and TiMi Studio Group. This project is not affiliated with or endorsed by them, and does not intend to infringe anyone's rights. If you own any content here and want it removed, please [open a removal request](https://github.com/lekhachuy5/MHOInformationHunters/issues/new?template=content_removal.yml) and it will be taken down promptly.
+>
+> Đây là dự án fan cá nhân, phi lợi nhuận, chỉ để tổng hợp thông tin cho người chơi. Không dùng cho mục đích kinh doanh – không bán, không quảng cáo, không thu phí. *Monster Hunter Outlanders* cùng tên, hình ảnh và tài sản trong game thuộc về Capcom Co., Ltd. và TiMi Studio Group. Dự án không liên kết hay được họ bảo trợ, và không có ý xâm phạm quyền của bất kỳ ai. Nếu bạn là chủ sở hữu nội dung và muốn gỡ, hãy [gửi yêu cầu gỡ](https://github.com/lekhachuy5/MHOInformationHunters/issues/new?template=content_removal.yml) – nội dung sẽ được gỡ ngay.
+
 Stack: React 18 + Vite + TypeScript · Tailwind · TanStack Query · Motion · Supabase (Postgres + Auth + RLS) · GitHub Pages.
 
 > Tài liệu đầy đủ: `SPECS.md` (đặc tả) và `DOCUMENTATION.md` (bối cảnh, quy trình) trong project Claude "MHO WIki". Nên chép hai file đó vào `docs/` của repo.
@@ -263,4 +269,4 @@ Làm theo DOCUMENTATION mục 4.4, thay `mho-wiki` bằng `MHOInformationHunters
 - [~] 7 – Workflows đã viết; chưa chạy trên production
 - [ ] 8 – Ảnh, dịch `en`, âm thanh UI
 
-Ảnh là tài sản của Capcom / TiMi Studio – chỉ dùng cá nhân, ghi nguồn ở footer.
+Ảnh là tài sản của Capcom / TiMi Studio – chỉ dùng phi thương mại, ghi nguồn ở footer. Xem mục *Disclaimer* ở đầu file.

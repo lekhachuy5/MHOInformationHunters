@@ -4,14 +4,22 @@
  * Màn Danh mục (admin): hệ, loại vũ khí, class, ô giáp, ô visage, độ hiếm, tier.
  */
 import { useState } from 'react';
+import { useSearchParams } from 'react-router-dom';
 import { CrudTable, type FieldDef, type UsageCheck } from './crud';
+import { lookupName, useLookups } from './data';
 import { Notice, PageHeader, Tabs, useA } from './ui';
 
 type LibKey = 'armor_skills' | 'weapons' | 'armor_pieces' | 'visages' | 'buddies' | 'sources';
 
+const LIB_KEYS: LibKey[] = ['armor_skills', 'weapons', 'armor_pieces', 'visages', 'buddies', 'sources'];
+
 export function LibraryScreen() {
-  const { a } = useA();
-  const [tab, setTab] = useState<LibKey>('armor_skills');
+  const { a, lang } = useA();
+  const { data: lk } = useLookups();
+  // Tab nằm trên URL (?tab=sources) để màn khác dẫn thẳng tới đây
+  const [params, setParams] = useSearchParams();
+  const tab: LibKey = LIB_KEYS.includes(params.get('tab') as LibKey) ? (params.get('tab') as LibKey) : 'armor_skills';
+  const setTab = (k: LibKey) => setParams(k === 'armor_skills' ? {} : { tab: k }, { replace: true });
 
   const configs: Record<LibKey, { label: string; fields: FieldDef[]; usage: UsageCheck[]; nameKey?: string }> = {
     armor_skills: {
@@ -110,7 +118,14 @@ export function LibraryScreen() {
           ],
           hint: a('Tier chỉ lấy từ nguồn chính', 'Tiers are only taken from primary sources'),
         },
-        { key: 'attributes.weapon', label: a('Loại vũ khí của trang build', 'Weapon type (build pages)'), kind: 'options', options: ['gs', 'ls', 'db', 'hammer', 'lance', 'cb', 'bow', 'hbg'].map((v) => ({ value: v, label: v })) },
+        {
+          key: 'attributes.weapon',
+          label: a('Loại vũ khí của trang build', 'Weapon type (build pages)'),
+          kind: 'options',
+          // Lấy từ Danh mục → Loại vũ khí: thêm loại mới ở đó là chọn được ngay
+          options: (lk?.weapon_types ?? []).map((w) => ({ value: w.slug, label: `${lookupName(w, lang)} (${w.slug})` })),
+          hint: a('Danh sách lấy từ Danh mục → Loại vũ khí', 'Options come from Lookups → Weapon types'),
+        },
       ],
       usage: [
         { table: 'builds', column: 'source_id', label: 'build' },

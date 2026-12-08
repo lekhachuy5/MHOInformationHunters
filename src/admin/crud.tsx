@@ -79,6 +79,7 @@ export function CrudTable({ table, fields, nameKey = 'name', orderBy, usage = []
     void qc.invalidateQueries({ queryKey: ['admin', 'library'] });
     void qc.invalidateQueries({ queryKey: ['admin', 'lookups'] });
     void qc.invalidateQueries({ queryKey: ['media-index'] });
+    void qc.invalidateQueries({ queryKey: ['admin', 'sync-sources'] }); // prompt "Kiểm tra cập nhật" thấy nguồn mới ngay
   };
 
   const remove = async (r: Row) => {
