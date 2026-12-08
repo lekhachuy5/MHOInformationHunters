@@ -40,7 +40,20 @@ jobs:
     needs: [changes, migrate]
     if: ${{ always() && needs.changes.result == 'success' && needs.migrate.result != 'failure' && needs.migrate.result != 'cancelled' }}
     runs-on: ubuntu-latest
+    env:
+      # Giá trị công khai (được đóng gói vào web). Đặt ở Variables hoặc Secrets đều được.
+      VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+      VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
     steps:
+      - name: Kiểm tra cấu hình Supabase
+        run: |
+          missing=""
+          [ -n "$VITE_SUPABASE_URL" ]      || missing="$missing VITE_SUPABASE_URL"
+          [ -n "$VITE_SUPABASE_ANON_KEY" ] || missing="$missing VITE_SUPABASE_ANON_KEY"
+          if [ -n "$missing" ]; then
+            echo "::error::Thiếu:$missing. Thêm ở GitHub → Settings → Secrets and variables → Actions → tab Variables (Repository variables). Nếu build tiếp, web sẽ báo 'Chưa cấu hình Supabase'."
+            exit 1
+          fi
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
@@ -48,13 +61,7 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run images
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - run: npm run build
-        env:
-          VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL }}
-          VITE_SUPABASE_ANON_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY }}
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3
         with:
