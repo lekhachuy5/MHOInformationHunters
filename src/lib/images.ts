@@ -20,6 +20,19 @@ export interface ImageManifest {
   buddies: string[];
 }
 
+/** Khung dựng ảnh toàn thân: cao = scale × khung, tâm ngang = 50% + x%, đỉnh ảnh ở y% chiều cao khung. */
+export interface Frame {
+  scale: number;
+  x: number;
+  y: number;
+}
+export type FrameVariant = 'card' | 'hero' | 'tile';
+export const DEFAULT_FRAMES: Record<FrameVariant, Frame> = {
+  card: { scale: 1.75, x: 0, y: -4 },
+  tile: { scale: 1.75, x: 0, y: -4 },
+  hero: { scale: 1.12, x: 0, y: -6 },
+};
+
 export interface Skin {
   slug: string;
   name: I18nText;
@@ -28,6 +41,8 @@ export interface Skin {
   icon: string | null;
   is_default: boolean;
   obtain_note: I18nText;
+  /** Chỉnh khung riêng của skin (admin → Skin → Căn khung) */
+  frame?: Partial<Record<FrameVariant, Partial<Frame>>> | null;
 }
 
 export interface MediaIndex {

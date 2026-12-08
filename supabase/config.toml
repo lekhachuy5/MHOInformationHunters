@@ -32,9 +32,12 @@ port = 54324
 [auth]
 enabled = true
 site_url = "http://localhost:5173/MHOInformationHunters/"
+# Production (GitHub Pages) phải có ở đây VÀ trong Dashboard → Authentication → URL Configuration.
+# Nếu URL gửi kèm magic link không nằm trong danh sách, Supabase bỏ qua nó và dùng site_url.
 additional_redirect_urls = [
   "http://localhost:5173/MHOInformationHunters/",
   "http://127.0.0.1:5173/MHOInformationHunters/",
+  "https://lekhachuy5.github.io/MHOInformationHunters/",
 ]
 jwt_expiry = 3600
 # Chỉ mời – không có đăng ký công khai (SPECS 5.7).

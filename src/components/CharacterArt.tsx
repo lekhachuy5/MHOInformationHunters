@@ -1,11 +1,16 @@
-import { useImage } from '@/lib/images';
+import { useSkins, useImage, DEFAULT_FRAMES, type Frame, type FrameVariant } from '@/lib/images';
 import { cn } from '@/lib/cn';
 import { ElementCrest } from './ElementCrest';
 
 /**
  * Ảnh nhân vật dạng "key art" cho thẻ, hero, ô ghép.
- * Có ảnh portrait → ảnh đè lên nền màu hệ. Chưa có ảnh → nền màu hệ + huy hiệu lớn mờ + huy hiệu rõ ở giữa,
- * nên giao diện vẫn đầy đặn khi thư mục ảnh còn trống (IMAGES-TODO.md).
+ *
+ * Ảnh toàn thân (portrait, thường đã tách nền, dáng đứng dọc) KHÔNG dùng object-cover – cắt kiểu đó trong
+ * khung ngang chỉ thấy một mảng giữa người. Thay vào đó ảnh được "dựng khung": cao = scale × chiều cao khung,
+ * căn giữa theo trục ngang (+x%), đặt đỉnh ở y% → thẻ thấy đầu tới đùi, hero thấy gần trọn người.
+ * Mỗi skin có thể chỉnh khung riêng trong admin (attributes.frame); không chỉnh thì dùng DEFAULT_FRAMES.
+ *
+ * Chưa có ảnh → nền màu hệ + huy hiệu lớn mờ + huy hiệu rõ ở giữa.
  */
 export function CharacterArt({
   slug,
@@ -16,20 +21,24 @@ export function CharacterArt({
   variant = 'card',
   className,
   srcOverride,
+  frameOverride,
 }: {
   slug: string;
   name: string;
   element: string;
   color: string;
   light: string;
-  variant?: 'card' | 'hero' | 'tile';
+  variant?: FrameVariant;
   className?: string;
-  /** Ảnh thay thế (vd. skin đang chọn ở hero) */
+  /** Ảnh thay thế (vd. skin đang chọn ở hero, xem trước trong admin) */
   srcOverride?: string | null;
+  /** Khung thay thế (đi kèm srcOverride) */
+  frameOverride?: Partial<Frame> | null;
 }) {
   const portrait = useImage('characters', slug, 'portrait');
-  const icon = useImage('characters', slug, 'icon');
-  const src = srcOverride ?? (variant === 'hero' ? portrait : (portrait ?? icon));
+  const skin = useSkins(slug)[0];
+  const src = srcOverride ?? portrait;
+  const frame: Frame = { ...DEFAULT_FRAMES[variant], ...(srcOverride !== undefined ? frameOverride : skin?.frame?.[variant]) };
 
   return (
     <div
@@ -41,36 +50,51 @@ export function CharacterArt({
     >
       {/* Vân sọc chéo rất mờ cho có chất liệu */}
       <div
-        className="pointer-events-none absolute inset-0 opacity-[0.07]"
+        className="pointer-events-none absolute inset-0 opacity-[0.06]"
         style={{ background: 'repeating-linear-gradient(115deg, #fff 0 1px, transparent 1px 14px)' }}
       />
-      {/* Huy hiệu lớn mờ tràn khung */}
-      <div className="pointer-events-none absolute -right-[12%] -top-[18%] w-[78%] opacity-[0.16] mix-blend-screen">
-        <ElementCrest element={element} color={color} light={light} size={400} className="h-auto w-full" />
-      </div>
 
       {src ? (
-        <img
-          key={src}
-          src={src}
-          alt={name}
-          loading={variant === 'hero' ? 'eager' : 'lazy'}
-          decoding="async"
-          className={cn(
-            'absolute inset-0 h-full w-full',
-            variant === 'hero' ? 'object-contain object-right-bottom' : 'object-cover object-top',
-          )}
-        />
-      ) : (
-        <div className="absolute inset-0 grid place-items-center">
-          <ElementCrest
-            element={element}
-            color={color}
-            light={light}
-            size={variant === 'hero' ? 260 : variant === 'tile' ? 72 : 96}
-            className="drop-shadow-[0_12px_28px_rgba(0,0,0,.55)]"
+        <>
+          {/* Quầng sáng màu hệ sau lưng nhân vật */}
+          <div
+            className="pointer-events-none absolute inset-0"
+            style={{
+              background: `radial-gradient(${variant === 'hero' ? '34% 52%' : '42% 70%'} at calc(50% + ${frame.x}% + var(--art-shift, 0%)) ${variant === 'hero' ? '42%' : '45%'}, color-mix(in srgb, ${light} 38%, transparent), transparent 75%)`,
+            }}
           />
-        </div>
+          <img
+            key={src}
+            src={src}
+            alt={name}
+            loading={variant === 'hero' ? 'eager' : 'lazy'}
+            decoding="async"
+            draggable={false}
+            className="pointer-events-none absolute w-auto max-w-none select-none drop-shadow-[0_18px_30px_rgba(0,0,0,.45)]"
+            style={{
+              height: `${frame.scale * 100}%`,
+              top: `${frame.y}%`,
+              left: `calc(50% + ${frame.x}% + var(--art-shift, 0%))`,
+              transform: 'translateX(-50%)',
+            }}
+          />
+        </>
+      ) : (
+        <>
+          {/* Huy hiệu lớn mờ tràn khung */}
+          <div className="pointer-events-none absolute -right-[12%] -top-[18%] w-[78%] opacity-[0.16] mix-blend-screen">
+            <ElementCrest element={element} color={color} light={light} size={400} className="h-auto w-full" />
+          </div>
+          <div className="absolute inset-0 grid place-items-center">
+            <ElementCrest
+              element={element}
+              color={color}
+              light={light}
+              size={variant === 'hero' ? 260 : variant === 'tile' ? 72 : 96}
+              className="drop-shadow-[0_12px_28px_rgba(0,0,0,.55)]"
+            />
+          </div>
+        </>
       )}
     </div>
   );

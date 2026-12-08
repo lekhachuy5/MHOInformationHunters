@@ -256,7 +256,7 @@ function HeroCarousel({ items }: { items: CharacterListItem[] }) {
             color={c.element_color}
             light={c.element_color_light}
             variant="hero"
-            className="absolute inset-0 opacity-60 lg:left-[38%] lg:opacity-100 lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
+            className="absolute inset-0 opacity-60 [--art-shift:22%] lg:left-[38%] lg:opacity-100 lg:[--art-shift:0%] lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
           />
           {/* Lớp tối: trái → phải và dưới → trên để chữ luôn đọc được */}
           <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--bg)_0%,color-mix(in_srgb,var(--bg)_88%,transparent)_30%,transparent_68%)]" />

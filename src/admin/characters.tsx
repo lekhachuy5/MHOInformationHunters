@@ -31,7 +31,8 @@ import {
 import { BuildsTab } from './builds';
 import { HistoryList } from './history';
 import { ImageUpload, removeImage } from './media';
-import { mediaUrl } from '@/lib/images';
+import { DEFAULT_FRAMES, mediaUrl, type Frame, type FrameVariant } from '@/lib/images';
+import { CharacterArt } from '@/components/CharacterArt';
 import {
   Check,
   cleanI18n,
@@ -817,8 +818,10 @@ interface SkinRow {
   is_default: boolean;
   obtain_note: I18n | null;
   sort: number;
+  attributes: { frame?: FrameMap } & Record<string, unknown>;
   updated_at: string;
 }
+type FrameMap = Partial<Record<FrameVariant, Partial<Frame>>>;
 
 function SkinsTab({ character }: { character: CharacterRow }) {
   const { a, lang } = useA();
@@ -935,6 +938,7 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
   const [icon, setIcon] = useState<string | null>(row?.icon_path ?? null);
   const [note, setNote] = useState<I18n | null>(row?.obtain_note ?? null);
   const [sort, setSort] = useState(row?.sort ?? nextSort);
+  const [frame, setFrame] = useState<FrameMap>(row?.attributes?.frame ?? {});
   const [busy, setBusy] = useState(false);
   const [err, setErr] = useState<string | null>(null);
   const fileName = `${character.slug}-${slug || slugify(name.vi) || 'skin'}`;
@@ -958,6 +962,7 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
       icon_path: icon,
       obtain_note: cleanI18n(note),
       sort,
+      attributes: { ...(row?.attributes ?? {}), frame: Object.keys(frame).length ? frame : undefined },
       ...(row ? {} : { is_default: isFirst }),
     };
     const res = row
@@ -994,6 +999,11 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
           mode="square"
         />
       </div>
+      {image && (
+        <div className="mt-5">
+          <FrameEditor character={character} image={image} frame={frame} onChange={setFrame} />
+        </div>
+      )}
       <div className="mt-4">
         <I18nInput label={a('Cách nhận skin', 'How to obtain')} value={note} onChange={setNote} />
       </div>
@@ -1005,6 +1015,73 @@ function SkinEditor({ character, row, isFirst, nextSort, onClose, onSaved }: {
         </button>
       </div>
     </Panel>
+  );
+}
+
+/** Căn khung ảnh toàn thân cho thẻ / hero / ô vai trò, xem trước trực tiếp. */
+function FrameEditor({ character, image, frame, onChange }: { character: CharacterRow; image: string; frame: FrameMap; onChange: (f: FrameMap) => void }) {
+  const { a } = useA();
+  const { data: lk } = useLookups();
+  const el = lk?.elements.find((e) => e.id === character.element_id);
+  const [v, setV] = useState<FrameVariant>('card');
+  const cur: Frame = { ...DEFAULT_FRAMES[v], ...frame[v] };
+  const set = (k: keyof Frame, val: number) => onChange({ ...frame, [v]: { ...cur, [k]: val } });
+  const reset = () => {
+    const next = { ...frame };
+    delete next[v];
+    onChange(next);
+  };
+  const box = { card: 'aspect-[16/10] w-full max-w-sm', tile: 'aspect-[21/10] w-full max-w-md', hero: 'aspect-[16/10] w-full max-w-lg' }[v];
+  const sliders: { k: keyof Frame; label: string; min: number; max: number; step: number; fmt: (n: number) => string }[] = [
+    { k: 'scale', label: a('Phóng to', 'Zoom'), min: 0.6, max: 3, step: 0.05, fmt: (n) => `${Math.round(n * 100)}%` },
+    { k: 'x', label: a('Dịch ngang', 'Horizontal'), min: -60, max: 60, step: 1, fmt: (n) => `${n}%` },
+    { k: 'y', label: a('Dịch dọc', 'Vertical'), min: -120, max: 60, step: 1, fmt: (n) => `${n}%` },
+  ];
+  return (
+    <div className="border border-[var(--line-soft)] p-3">
+      <div className="mb-3 flex flex-wrap items-center gap-2">
+        <span className="text-[12px] font-semibold text-[var(--ink-soft)]">{a('Căn khung ảnh', 'Image framing')}</span>
+        {(['card', 'hero', 'tile'] as const).map((k) => (
+          <button
+            key={k}
+            type="button"
+            onClick={() => setV(k)}
+            className={cn('min-h-[32px] px-3 text-[12px] font-bold uppercase tracking-[0.08em]', v === k ? 'bg-[var(--accent)] text-[var(--accent-ink)]' : 'bg-[var(--surface-2)] text-[var(--mute)] hover:text-white')}
+          >
+            {k === 'card' ? a('Thẻ', 'Card') : k === 'hero' ? 'Hero' : a('Ô vai trò', 'Role tile')}
+            {frame[k] && ' •'}
+          </button>
+        ))}
+      </div>
+      <div className="grid gap-4 lg:grid-cols-[minmax(0,1fr)_260px]">
+        <CharacterArt
+          slug={character.slug}
+          name={character.name}
+          element={el?.slug ?? 'all'}
+          color={el?.color ?? '#8a7a62'}
+          light={el?.color_light ?? '#e8c77a'}
+          variant={v}
+          srcOverride={mediaUrl(image)}
+          frameOverride={cur}
+          className={box}
+        />
+        <div className="space-y-3">
+          {sliders.map((sl) => (
+            <label key={sl.k} className="block text-[12px] text-[var(--ink-soft)]">
+              <span className="flex justify-between">
+                {sl.label}
+                <span className="tabular-nums text-[var(--mute)]">{sl.fmt(cur[sl.k])}</span>
+              </span>
+              <input type="range" min={sl.min} max={sl.max} step={sl.step} value={cur[sl.k]} onChange={(e) => set(sl.k, Number(e.target.value))} className="mt-1 w-full accent-[var(--accent)]" />
+            </label>
+          ))}
+          <button type="button" className="btn min-h-[36px] px-3" onClick={reset} disabled={!frame[v]}>
+            {a('Về mặc định', 'Reset')}
+          </button>
+          <p className="text-[11px] text-[var(--mute)]">{a('Xem trước đúng như trên site. Nhớ bấm Lưu skin.', 'Preview matches the site. Remember to save the skin.')}</p>
+        </div>
+      </div>
+    </div>
   );
 }
 

@@ -104,7 +104,8 @@ export function HeroBanner({ profile, tab }: { profile: CharacterProfile; tab: T
           light={c.element.color_light}
           variant="hero"
           srcOverride={skin?.image}
-          className="absolute inset-0 opacity-60 lg:left-[35%] lg:opacity-100 lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
+          frameOverride={skin?.frame?.hero}
+          className="absolute inset-0 opacity-60 [--art-shift:22%] lg:left-[35%] lg:opacity-100 lg:[--art-shift:0%] lg:[mask-image:linear-gradient(90deg,transparent,black_30%)]"
         />
         <EmberField element={c.element.slug} color={c.element.color} light={c.element.color_light} className="absolute inset-0" />
         <div className="absolute inset-0 bg-[linear-gradient(90deg,var(--bg)_0%,color-mix(in_srgb,var(--bg)_90%,transparent)_34%,transparent_72%)]" />
