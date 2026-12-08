@@ -10,8 +10,12 @@ on:
 jobs:
   backup:
     runs-on: ubuntu-latest
+    # Biến / secrets của production nằm trong Environment "prod" (Settings → Environments → prod)
+    environment: prod
     env:
       DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
+      SUPABASE_KEY: ${{ vars.VITE_SUPABASE_ANON_KEY || secrets.VITE_SUPABASE_ANON_KEY }}
       BACKUP_REPO: ${{ github.repository_owner }}/MHOInformationHunters-backup
       KEEP: 30
     steps:
@@ -22,6 +26,10 @@ jobs:
       - name: Dump roles, schema, data, audit
         run: |
           set -euo pipefail
+          if [ -z "$DB_URL" ]; then
+            echo "::error::Thiếu secret SUPABASE_DB_URL (chuỗi kết nối Session pooler – Supabase Dashboard → Connect). Thêm vào Environment prod."
+            exit 1
+          fi
           STAMP=$(date -u +%Y-%m-%dT%H%M)
           mkdir -p "dump/$STAMP"
           cd "dump/$STAMP"
@@ -52,6 +60,5 @@ jobs:
       - name: Keep-alive (truy vấn REST nhẹ)
         if: always()
         run: |
-          curl -fsS "${{ vars.VITE_SUPABASE_URL }}/rest/v1/game_patches?select=version&limit=1" \
-            -H "apikey: ${{ vars.VITE_SUPABASE_ANON_KEY }}" \
-            -H "Authorization: Bearer ${{ vars.VITE_SUPABASE_ANON_KEY }}" > /dev/null
+          curl -fsS "$SUPABASE_URL/rest/v1/game_patches?select=version&limit=1" \
+            -H "apikey: $SUPABASE_KEY" > /dev/null

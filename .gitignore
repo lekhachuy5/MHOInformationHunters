@@ -12,3 +12,5 @@ Thumbs.db
 *.log
 .vscode/*
 !.vscode/extensions.json
+# Ảnh xem trước do Claude tạo – không đưa lên repo
+Claude outputs/

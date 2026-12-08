@@ -40,6 +40,8 @@ jobs:
     needs: [changes, migrate]
     if: ${{ always() && needs.changes.result == 'success' && needs.migrate.result != 'failure' && needs.migrate.result != 'cancelled' }}
     runs-on: ubuntu-latest
+    # Biến / secrets của production nằm trong Environment "prod" (Settings → Environments → prod)
+    environment: prod
     env:
       # Giá trị công khai (được đóng gói vào web). Đặt ở Variables hoặc Secrets đều được.
       VITE_SUPABASE_URL: ${{ vars.VITE_SUPABASE_URL || secrets.VITE_SUPABASE_URL }}
@@ -51,7 +53,7 @@ jobs:
           [ -n "$VITE_SUPABASE_URL" ]      || missing="$missing VITE_SUPABASE_URL"
           [ -n "$VITE_SUPABASE_ANON_KEY" ] || missing="$missing VITE_SUPABASE_ANON_KEY"
           if [ -n "$missing" ]; then
-            echo "::error::Thiếu:$missing. Thêm ở GitHub → Settings → Secrets and variables → Actions → tab Variables (Repository variables). Nếu build tiếp, web sẽ báo 'Chưa cấu hình Supabase'."
+            echo "::error::Thiếu:$missing. Thêm vào Settings → Environments → prod → Environment variables (hoặc Repository variables). Nếu build tiếp, web sẽ báo 'Chưa cấu hình Supabase'."
             exit 1
           fi
       - uses: actions/checkout@v4
